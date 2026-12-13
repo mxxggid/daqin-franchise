@@ -36,9 +36,14 @@ const hash=(pass,salt)=>crypto.scryptSync(pass,salt,32,{N:32768,r:8,p:3,maxmem:9
 const equal=(a,b)=>crypto.timingSafeEqual(Buffer.from(digest(a)),Buffer.from(digest(b)))
 let activation=/^[a-f0-9]{16}$/.test(process.env.DQ_INITIAL_CODE||"")?process.env.DQ_INITIAL_CODE:hex(8),attempts=[],sessions=new Map(),channel=null,confirming=null,enabled=false,lastSend=0
 delete process.env.DQ_INITIAL_CODE
-const loading=new Set(),cookieName='dq_admin_'+port,appName='dq_visitor_'+port
+const loading=new Set(),cookieName='dq_admin_'+port,appName='dq_member_'+port
 function jar(req,name){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1)||''}
-function cookie(res,key,value,life){res.setHeader('Set-Cookie',key+'='+value+'; Path='+(key===cookieName?'/admin':'/api')+'; HttpOnly; SameSite=Strict; Max-Age='+life+(external.protocol==='https:'?'; Secure':''))}
+function cookie(res,key,value,life){res.setHeader('Set-Cookie',key+'='+value+'; Path='+(key===cookieName?'/admin':'/')+'; HttpOnly; SameSite=Strict; Max-Age='+life+(external.protocol==='https:'?'; Secure':''))}
+db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS visitors(id TEXT PRIMARY KEY,phone TEXT,expires INTEGER)')
+function visitor(req){
+ const id=digest(jar(req,appName))
+ return db.prepare('SELECT * FROM visitors WHERE id=? AND expires>?').get(id,Date.now())
+}
 function auth(req,touch=true){
  const k=digest(jar(req,cookieName)),s=sessions.get(k)
  if(!s||s.end<Date.now()||s.idle<Date.now()){sessions.delete(k);return false}
@@ -144,6 +149,24 @@ async function pushTest(p,bound){
  }finally{loading.delete('test')}
 }
 async function admin(route,p,req,res){
+ if(route==='purge-code'||route==='purge'){
+  const session=sessions.get(digest(jar(req,cookieName)))
+  const snapshot=()=>digest(JSON.stringify(db.prepare('SELECT id FROM leads ORDER BY id').all()))
+  if(route==='purge-code'){
+   const code=String(crypto.randomInt(100000,1000000))
+   session.purge={code,end:Date.now()+120000,stamp:snapshot()}
+   return {code,count:db.prepare('SELECT count(*) n FROM leads').get().n}
+  }
+  const c=session.purge
+  delete session.purge
+  check(c&&c.end>Date.now()&&c.code===p.code,'验证码错误或已过期，请重新操作')
+  check(c.stamp===snapshot(),'申请记录已变化，请重新确认')
+  check(!loading.size&&!confirming,'请先完成企微收件验证或等待推送结束')
+  db.exec('BEGIN IMMEDIATE')
+  try{db.exec('DELETE FROM leads; DELETE FROM sessions; DELETE FROM visitors; COMMIT')}
+  catch(e){db.exec('ROLLBACK');throw e}
+  return allData()
+ }
  if(route==='content')return course.edit(p)
  if(route==='logout'){
   sessions.delete(digest(jar(req,cookieName)));cookie(res,cookieName,'',0);return {ok:true}
@@ -184,7 +207,7 @@ async function admin(route,p,req,res){
  }
  problem('操作无效')
 }
-const pages=Object.fromEntries(['login','manager','join','editor'].map(n=>[n,fs.readFileSync(path.join(__dirname,'ui',n+'.html'),'utf8')]))
+const pages=Object.fromEntries(['entry','login','manager','join','editor'].map(n=>[n,fs.readFileSync(path.join(__dirname,'ui',n+'.html'),'utf8')]))
 const pdf=['加盟流程','加盟政策 (1)','招商制度（加盟宝典） (1)']
 const server=http.createServer(async(req,res)=>{
  const send=(status,obj)=>{res.statusCode=status;res.end(JSON.stringify(obj))}
@@ -201,7 +224,8 @@ const server=http.createServer(async(req,res)=>{
  const route=req.url
  try{
   if(req.method==='GET'){
-   if(route==='/')return page('join')
+   if(route==='/')return page(visitor(req)?'join':'entry')
+   if((route.startsWith('/preview/')||route.startsWith('/material/'))&&!visitor(req))return send(401,{})
    if(/^\/preview\/[0-2]-[2359]$/.test(route)){
     const key=route.slice(9)
     const active=course.current().docs.some(d=>d.items.some(l=>l.ref&&d.file+'-'+l.ref===key))
@@ -231,17 +255,29 @@ const server=http.createServer(async(req,res)=>{
   let raw='';req.setEncoding('utf8')
   for await(const a of req){raw+=a;check(raw.length<(route==='/admin/content'?1800000:8192),'请求过长')}
   const p=JSON.parse(raw)
+  if(route==='/phone-login'){
+   check(typeof p.phone==='string'&&/^1[3-9][0-9]{9}$/.test(p.phone)&&p.consent===true,'请输入正确的手机号并确认授权')
+   const sid=hex(32)
+   db.prepare('DELETE FROM visitors WHERE expires<=?').run(Date.now())
+   db.prepare('INSERT INTO visitors VALUES(?,?,?)').run(digest(sid),p.phone,Date.now()+604800000)
+   cookie(res,appName,sid,604800)
+   return send(200,{ok:true})
+  }
   if(route==='/api'){
-   let sid=jar(req,appName)
-   if(!/^[a-f0-9]{64}$/.test(sid)||p.type==='reset'){
-    sid=hex(32);cookie(res,appName,sid,7*86400)
+   const v=visitor(req)
+   if(!v)return send(401,{error:'请先登录'})
+   const k=v.id
+   if(p.type==='logout'){
+    db.prepare('DELETE FROM visitors WHERE id=?').run(k)
+    cookie(res,appName,'',0)
+    return send(200,{ok:true})
    }
-   const k=digest(sid)
+   if(p.type==='submit')check(p.p?.phone===v.phone,'联系电话须与登录手机号一致')
    const m=course.current()
-   if(!['state','reset'].includes(p.type)&&p.version!==m.version)return send(409,{error:'课程已更新，请刷新页面重新学习'})
-   const s=transaction(k,p.type==='reset'?'state':p.type,p.p)
-   const content=['state','reset'].includes(p.type)?{version:m.version,title:m.title,intro:m.intro,time:m.time,pass:m.pass,docs:m.docs.map(d=>({title:d.title,caption:d.caption,items:d.items.map(({title,heading,body,tip,ref,id})=>({id,title,heading,body,tip,ref})),file:d.share?d.file:''})),questions:m.questions.map(q=>[q.text,...q.opts])}:undefined
-   return send(200,{s,live:enabled,content})
+   if(!(p.type==='state')&&p.version!==m.version)return send(409,{error:'课程已更新，请刷新页面重新学习'})
+   const s=transaction(k,p.type,p.p)
+   const content=(p.type==='state')?{version:m.version,title:m.title,intro:m.intro,time:m.time,pass:m.pass,docs:m.docs.map(d=>({title:d.title,caption:d.caption,items:d.items.map(({title,heading,body,tip,ref,id})=>({id,title,heading,body,tip,ref})),file:d.share?d.file:''})),questions:m.questions.map(q=>[q.text,...q.opts])}:undefined
+   return send(200,{s,phone:v.phone,live:enabled,content})
   }
   if(route==='/admin/login')return send(200,login(req,res,p))
   if(route.startsWith('/admin/')){

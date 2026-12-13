@@ -54,7 +54,7 @@ function originals(){return '<details class="originals source"><summary>初始�
 function manager(){
  const r=picked?rows.find(x=>x.id===picked):rows[0]
  if(r)picked=r.id
- return `<section class="manager"><div class="row top"><div><h1>招商工作台</h1><p>${rows.length} 份记录（含测试）　·　${count()} 份待审核</p></div><div class="flex">${btn('刷新','reload','plain')}</div></div>
+ return `<section class="manager"><div class="row top"><div><h1>招商工作台</h1><p>${rows.length} 份记录　·　${count()} 份待审核</p></div><div class="flex">${btn('刷新','reload','plain')}</div></div>
  <div class="flex space" style="flex-wrap:wrap;margin:0 0 20px"><a class="btn" href="/admin/editor">课件管理</a><a class="btn soft" href="/admin/editor#quiz">试题审核</a><a class="btn soft" href="/admin/editor#settings">首页与规则</a></div>${panel()}${originals()}${!r?`<div class="empty panel">${ic('bell')}<h2>${picked?"没有找到这条申请":"等待第一份申请"}</h2><p>${picked?'<a href="/admin/">返回全部申请</a>':"完成学习、测评并提交后，这里将显示申请资料。"}</p></div>`:`
  <div class="grid"><div class="list">${rows.map(x=>`<button class="item ${x.id===r.id?'picked':''}" data-go="pick${x.id}"><span class="row"><strong>${esc(x.name)}</strong><span class="tag ${x.status===states[0]?'warm':''}">${x.status}</span></span>${esc(x.target)} · ${latest(x).score} 分<br><small>${new Date(x.created).toLocaleString('zh-CN',{hour12:false})}</small></button>`).join('')}</div>
  <div class="panel" id="detail"><div class="message"><b>${ic('bell')} 企业微信通知 · ${esc(r.delivery)}</b>\n${esc(summary(r))}<br><a href="/admin/?id=${esc(r.id)}">查看申请详情 →</a></div>
@@ -79,20 +79,21 @@ function botPanel(){
   if(!state.link.ticket)return '<div class="notice">已收到私聊绑定码，正在发送虚构申请，请稍候…</div>'
   return `<div class="notice"><b>第 2 步 · 招商经理私聊机器人</b><p>请让指定收件人在企业微信中打开机器人的单聊，10 分钟内单独发出下面这串字符。请勿在群里发送。</p><div class="row space"><strong id="ticket" style="font:700 24px monospace;letter-spacing:2px">${esc(state.link.ticket)}</strong>${btn('复制绑定码','copy','btn soft')}</div></div><div class="row space"><small>匹配后自动发送一份虚构申请，页面会切换到收件验证。</small>${btn('取消绑定','clear','plain')}</div>`
  }
- return `<form id="connect" class="space" autocomplete="off"><div class="notice"><b>第 1 步 · 智能机器人长连接</b><p>在企业微信工作台创建专用智能机器人，选择「API 模式创建 → 使用长连接」。只向指定测试成员开放。无需固定公网 IP。</p></div>
+ return `<form id="connect" class="space" autocomplete="off"><div class="notice"><b>第 1 步 · 智能机器人长连接</b><p>在企业微信工作台创建专用智能机器人，选择「API 模式创建 → 使用长连接」。只向指定接收人开放。无需固定公网 IP。</p></div>
  <div class="grid space"><label>机器人 ID · Bot ID<input required name="bot" placeholder="智能机器人的 Bot ID" autocomplete="off" maxlength="160"></label><label>机器人密钥 · Secret<input required name="secret" type="password" placeholder="使用机器人专属密钥" autocomplete="new-password" maxlength="300"></label></div>
- <p class="tiny space">请使用独立机器人，避免挤掉其他服务。完成私聊绑定后会向绑定人发送一份的虚构申请。密钥保存在本次服务内存中。</p>
+ <p class="tiny space">请使用独立机器人，避免挤掉其他服务。完成私聊绑定后会向绑定人发送一份虚构申请。密钥保存在本次服务内存中。</p>
  <button class="btn space">连接机器人，生成绑定码</button></form>`
 }
 
 function panel(){
  const status=state.link?.closed?'连接已关闭':state.link&&!state.link.ready?state.link.status:state.enabled?'自动推送已开启':state.verified?'收件已验证 · 推送暂停':state.pending?'接口已接受 · 待验证收件':state.link?'智能机器人 · 等待绑定':'尚未配置'
  return `<section class="panel config"><div class="row"><div><h3>${ic('bell')} 企业微信推送</h3><p class="tiny">${status}</p></div><button class="btn soft" data-go="config">${showConfig?'收起':state.verified?'推送设置':'联调测试'}</button></div>
- ${!showConfig?'':state.pending?`<form id="verify" class="space"><p>测试申请 ${esc(state.test)} 已由企微接口接受。请在 10 分钟内输入测试成员收到的 6 位验证码。</p><label>收件验证码<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><div class="row space"><button class="btn">核实收件</button>${btn('重新配置','clear','plain')}</div></form>`:state.verified?`<p class="space">收件验证成功。开启后，仅向这位测试成员推送新提交的全部表单信息、完整手机号、成绩及详情链接。历史申请不会补发。</p><div class="flex space">${btn(state.enabled?'暂停自动推送':'开启自动推送','toggle')}${btn('清除配置','clear','plain')}</div>`:`
- ${botPanel()}${!state.link?`<details style="margin-top:20px"><summary style="cursor:pointer">备用方式 · 自建应用（需可信 IP）</summary><form id="test" class="space" autocomplete="off"><div class="notice">将创建一份的虚构申请，并向指定成员发送一条真实企微消息。应用凭据只保留在服务内存，重启或清除配置后失效。</div>
+ ${!showConfig?'':state.pending?`<form id="verify" class="space"><p>测试申请 ${esc(state.test)} 已由企微接口接受。请在 10 分钟内输入接收人收到的 6 位验证码。</p><label>收件验证码<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><div class="row space"><button class="btn">核实收件</button>${btn('重新配置','clear','plain')}</div></form>`:state.verified?`<p class="space">收件验证成功。开启后，仅向这位接收人推送新提交的全部表单信息、完整手机号、成绩及详情链接。历史申请不会补发。</p><div class="flex space">${btn(state.enabled?'暂停自动推送':'开启自动推送','toggle')}${btn('清除配置','clear','plain')}</div>`:`
+ ${botPanel()}${!state.link?`<details style="margin-top:20px"><summary style="cursor:pointer">备用方式 · 自建应用（需可信 IP）</summary><form id="test" class="space" autocomplete="off"><div class="notice">将创建一份虚构申请，并向指定成员发送一条真实企微消息。应用凭据只保留在服务内存，重启或清除配置后失效。</div>
  <div class="grid space">${[['corp','企业 ID · CorpID','我的企业中的企业 ID'],['agent','应用 ID · AgentId','自建应用的数字编号'],['secret','应用密钥 · Secret','仅在此处填写，不要发到聊天里'],['user','接收成员 · UserID','通讯录中的成员账号，非昵称']].map(([k,t,n])=>`<label>${t}<input required name="${k}" type="${k==='secret'?'password':'text'}" placeholder="${n}" autocomplete="${k==='secret'?'new-password':'off'}"></label>`).join('')}</div>
  <p class="tiny space">请将该成员加入应用可见范围，并核对企业可信 IP。接收人只能填一位。</p>
  <button class="btn space">创建测试申请并发送</button></form></details>`:''}`}
+ <details style="margin-top:28px"><summary style="cursor:pointer">数据管理</summary><p class="space">永久删除全部加盟意向、审核备注、登录及学习考试记录。保留课件、试题、管理员与推送配置。</p><button class="btn space" style="background:#a32e20" data-go="purge">删除实验数据（全部加盟意向）</button></details>
  <p role="status" id="notice" class="flag"></p></section>`
 }
 function refresh(data){rows=data.rows;state=data;redraw()}
@@ -110,6 +111,13 @@ document.addEventListener('click',e=>{
  use(async()=>{
   if(a!=='clear'&&changed&&!confirm('离开会丢失未保存的内容，继续吗？'))return
   if(a==='copy'){await navigator.clipboard.writeText(state.link.ticket);toast('已复制绑定码');return}
+  if(a==='purge'){
+   const ticket=await post('purge-code')
+   const code=prompt('永久删除全部 '+ticket.count+' 份加盟意向（含真实申请）、审核备注和所有学习考试记录，所有学员将退出登录。无法恢复。\n请输入验证码 '+ticket.code+' 以确认，2 分钟内有效。')
+   if(code===null)return
+   await post('purge',{code:code.trim()})
+   location.replace('/admin/');return
+  }
   if(a==='reload')refresh(await post('state',{touch:true}))
   if(a==='config'){showConfig=!showConfig;redraw()}
   if(a==='clear'&&confirm('清除企微配置并停止自动发送？'))refresh(await post('clear'))

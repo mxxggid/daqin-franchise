@@ -36,7 +36,7 @@ function loadModel(m){
   bounds.push(lessons.length)
  });quiz=m.questions.map(q=>q.map(esc))
 }
-const fields=[['name','姓名','示例申请人'],['phone','联系电话','13800000000'],['age','年龄段',['18–25 岁','26–35 岁','36–45 岁','46 岁及以上']],['city','常住城市','西安'],['target','意向开店区域','西安雁塔'],['budget','投资预算',['20 万元以下','20–30 万元','30–50 万元','50 万元以上']],['store','店铺情况',['尚未选址','正在选址','已有意向铺面','已有店铺']],['plan','预计开店时间',['3 个月内','3–6 个月','半年以后','暂未确定']],['experience','经营经验',['暂无经验','有水果零售经验','有其他零售经验','其他行业经验']],['training','能否安排 21 天培训',['可以安排','需要协调时间','目前无法安排']]]
+const fields=[['name','姓名',''],['phone','联系电话',''],['age','年龄段',['18–25 岁','26–35 岁','36–45 岁','46 岁及以上']],['city','常住城市','西安'],['target','意向开店区域','西安雁塔'],['budget','投资预算',['20 万元以下','20–30 万元','30–50 万元','50 万元以上']],['store','店铺情况',['尚未选址','正在选址','已有意向铺面','已有店铺']],['plan','预计开店时间',['3 个月内','3–6 个月','半年以后','暂未确定']],['experience','经营经验',['暂无经验','有水果零售经验','有其他零售经验','其他行业经验']],['training','能否安排 21 天培训',['可以安排','需要协调时间','目前无法安排']]]
 
 const initial=()=>({read:[],review:[],history:[],passed:false,submitted:null})
 const latest=s=>s.history.at(-1)
@@ -47,9 +47,12 @@ const ic=n=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none"
 const btn=(text,go,c='btn',i='')=>`<button type="button" class="${c}" data-go="${go}">${text}${i?ic(i):''}</button>`
 let s=initial(),live=false,mode='home',page=0,q=0,answers=[],draft={},busy=false,timer,review=false
 function toast(msg){$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
+let phone
 async function sync(type='state',p=null){
  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,p,version:model?.version})})
  const data=await res.json()
+ if(res.status===401)location.replace('/')
+ if(data.phone)phone=data.phone
  if(!res.ok)throw Error(data.error||'请求失败')
  if(data.content)loadModel(data.content);s=data.s;live=data.live
 }
@@ -86,15 +89,15 @@ function result(){
  return `<div class="panel"><div class="result"><div class="score ${s.passed?'':'flag'}">${h.score} <span>分</span></div><h2>${s.passed?'测评通过，已解锁申请表':'暂未通过，请复习后再试'}</h2><p>第 ${s.history.length} 次测评 · 答对 ${(h.total||quiz.length)-h.wrong.length} / ${quiz.length} 题 · ${model.pass} 分通过</p></div>${h.wrong.map((i,j)=>`<div class="row tip space">${esc(h.titles?.[j]||lessons[i]?.[0]||"")}<span class="tag ${s.review.length?'warm':''}">${s.passed?'答错':s.review.length?'待复习':'已复习'}</span></div>`).join('')}<div class="row space">${btn('学习首页','home','plain')}${btn(s.passed?'填写申请':s.review.length?'复习错题（'+s.review.length+'）':'重新测评','next','btn','arrow')}</div></div>`
 }
 function form(){
- return `<form class="panel" id="apply"><div class="row"><h2>加盟申请表</h2>${btn('一键填入示例','sample','btn soft tiny')}</div><p class="space notice">演示专用，请勿输入真实个人信息。所有字段均为必填项。</p><div class="grid formgrid space">${fields.map(([key,name,opts])=>`<label>${name}${Array.isArray(opts)?`<select name="${key}" required><option value="">请选择</option>${opts.map(o=>`<option ${draft[key]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${key}" required maxlength="32" placeholder="例如${opts}" autocomplete="off" value="${esc(draft[key]||'')}" ${key==='phone'?'type="tel" pattern="1[3-9][0-9]{9}" title="请填写11位示例手机号"':''}>`}</label>`).join('')}</div>
- <label class="flex space tiny"><input type="checkbox" name="consent" required ${draft.consent?'checked':''}>我确认使用虚构资料，允许本机保存申请与成绩，并在招商工作台展示。${live?'所有表单信息（含完整手机号）及测评成绩将发送给指定的企微接收人。':'本次申请仅供内部演示使用。'}</label>
+ return `<form class="panel" id="apply"><div class="row"><h2>加盟申请表</h2></div><p class="space notice">所有字段均为必填项。</p><div class="grid formgrid space">${fields.map(([key,name,opts])=>`<label>${name}${Array.isArray(opts)?`<select name="${key}" required><option value="">请选择</option>${opts.map(o=>`<option ${draft[key]===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input name="${key}" required maxlength="32" placeholder="请填写" autocomplete="off" value="${esc(key==='phone'?phone:draft[key]||'')}" ${key==='phone'?'readonly type="tel" pattern="1[3-9][0-9]{9}" title="请填写11位手机号"':''}>`}</label>`).join('')}</div>
+ <label class="flex space tiny"><input type="checkbox" name="consent" required ${draft.consent?'checked':''}>我同意大秦果果保存申请信息和测评成绩，用于加盟审核与联系。申请资料、完整手机号和成绩可通过企业微信发送给指定招商人员。</label>
  <div class="row space">${btn('返回首页','home','plain')}<button class="btn" type="submit">提交申请 ${ic('arrow')}</button></div></form>`
 }
 function done(){return '<div class="panel result"><div class="mark">'+ic('check')+'</div><h2>加盟申请已提交</h2><p>编号 '+esc(s.submitted)+'　·　测评 '+latest(s).score+' 分</p><p>招商经理将审核申请，并决定是否邀请你到公司面谈。</p>'+btn('返回首页','home','btn')+'</div>'}
 const views={home,reader,exam,result,form,done}
 function draw(scroll=true){
  $('main').innerHTML=mode==='home'?home():'<section class="sheet">'+(['form','result','done'].includes(mode)?steps():'')+views[mode]()+'</section>'
- $('footer').innerHTML='<span>大秦果果 · 加盟资料体验版</span>'+btn(ic('reset')+' 重新体验','reset','plain tiny')
+ $('footer').innerHTML=btn('退出登录','logout','plain tiny')
  if(scroll)scrollTo(0,0)
 }
 document.addEventListener('click',e=>{if(e.target.matches('.scan img'))e.target.classList.toggle('zoom')})
@@ -108,15 +111,15 @@ function advance(){
 async function operate(fn){
  if(busy)return
  busy=true
- try{await fn()}catch(e){toast(e.message==='Failed to fetch'?'本机服务未连接，请重启演示服务':e.message)}finally{busy=false}
+ try{await fn()}catch(e){toast(e.message==='Failed to fetch'?'网络连接失败，请稍后重试':e.message)}finally{busy=false}
 }
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('[data-go]')?.dataset.go
  if(!a)return
  operate(async()=>{
-  if(a==='reset'){
-   if(!s.submitted&&(s.read.length||mode==='reader')&&!confirm('重新开始本次学习？已提交的申请将保留。'))return
-   await sync('reset');answers=[];draft={};q=0;mode='home'
+  if(a==='logout'){
+   if(!confirm('退出后需要重新学习，已提交的申请将保留。确认退出？'))return
+   await sync('logout');location.replace('/');return
   }else if(a==='home')mode='home'
   else if(a==='next')advance()
   else if(a.startsWith('doc')){let d=Number(a.slice(3));page=complete(d)?bounds[d]:missing(d);mode='reader';review=false}
@@ -132,7 +135,7 @@ document.addEventListener('click',ev=>{
   else if(a==='before')q--
   else if(a==='after'){
    if(q===quiz.length-1){await sync('grade',answers);answers=[];q=0;mode='result'}else q++
-  }else if(a==='sample'){fields.forEach(([k,n,opt],i)=>draft[k]=Array.isArray(opt)?opt[i===5?2:1]:opt);draw(false);return}
+  }
   draw()
  })
 })

@@ -60,7 +60,7 @@ function change(s,type,p,record,live=false,m=seed){
   s.passed=score>=m.pass
   s.review=s.passed?[]:[...new Set(wrong.map(i=>lessons.findIndex(l=>l.id===quiz[i].link)))]
  }else if(type==='submit'){
-  check(s.passed&&p.consent===true,'请通过测评并确认仅使用虚构资料')
+  check(s.passed&&p.consent===true,'请通过测评并确认申请信息授权')
   if(s.submitted)return
   const data={}
   for(const [key,title,opt] of fields){
@@ -68,9 +68,9 @@ function change(s,type,p,record,live=false,m=seed){
    check(v&&v.length<=32&&!/[<>\r\n]/.test(v)&&(!Array.isArray(opt)||opt.includes(v)),'请检查'+title)
    data[key]=v
   }
-  check(/^1[3-9][0-9]{9}$/.test(data.phone),'请填写 11 位示例手机号')
+  check(/^1[3-9][0-9]{9}$/.test(data.phone),'请填写 11 位手机号')
   s.submitted='DQ'+crypto.randomUUID().slice(0,8).toUpperCase()
-  record({...data,history:s.history,id:s.submitted,created:Date.now(),status:states[0],note:'',delivery:live?'待发送':'本地模拟'})
+  record({...data,history:s.history,id:s.submitted,created:Date.now(),status:states[0],note:'',delivery:live?'待发送':'未启用'})
  }else throw Error('操作无效')
 }
 function decide(r,p){
