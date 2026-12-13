@@ -1,0 +1,21 @@
+[Unit]
+Description=Daqin franchise
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=daqin-franchise
+StateDirectoryMode=0700
+WorkingDirectory=/opt/daqin-franchise
+Environment=DEMO_PORT=18763 DQ_DATA_DIR=/var/lib/daqin-franchise DQ_PUBLIC_ORIGIN=https://jiameng.mxxid.site
+EnvironmentFile=/etc/daqin-franchise.env
+ExecStart=/opt/daqin-franchise/node server.cjs
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

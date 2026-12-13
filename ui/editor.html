@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf0"><title>大秦果果 · 招商工作台</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}
+:root{--ink:#173d33;--muted:#61716a;--green:#14604c;--border:#e0e5dc;--chalk:#f8f9f5;--light:#eaf3eb;--gold:#ffbf58}
+body{margin:0;color:var(--ink);background:var(--chalk);font:15px/1.65 "Segoe UI","Microsoft Yahei","PingFang SC",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none;border:none;background:none;padding:0;transition:.18s;color:inherit}button:disabled{cursor:default;opacity:.5}button:hover:not(:disabled),a:hover{color:#147758}button:focus-visible,a:focus-visible{outline:3px solid #dc8e39;outline-offset:3px}
+section,article,aside,div{min-width:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.38}h2{font-size:23px}h3{font-size:18px}p,small,.muted{color:var(--muted)}small{font-size:13px}.flex,.row,.btn,.plain,.brand,nav,.tag,.step,.mark,.num,.tabs{display:flex;align-items:center;gap:10px}.row{justify-content:space-between}.wrap{max-width:1100px;width:91%;margin:auto}header{background:white;border-bottom:1px solid var(--border)}header .wrap{height:80px}.brand{text-align:left;line-height:1.2;font-size:22px;font-weight:750;letter-spacing:1px}.brand small{display:block;font:700 10px/1.3 Georgia;letter-spacing:2px;margin-top:4px;color:inherit}.brand svg{color:var(--ink)}
+nav{background:#f3f5f0;padding:4px;border-radius:11px;gap:2px}nav button,.plain,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;color:var(--muted)}nav button{padding:8px 18px;border-radius:8px}nav .active{background:white;box-shadow:0 1px 5px #1545351a;color:var(--green)}
+i{font-style:normal}.ico{width:1.24em;height:1.24em;flex:none;vertical-align:middle}.dot{font-size:12px;line-height:20px;background:#d86635;color:white;padding:0 6px;border-radius:10px}
+main{padding:30px 0 0}.hero{position:relative;background:#fff1d2;border-radius:24px;overflow:hidden;min-height:316px;display:flex;align-items:center}.scene{position:absolute;right:0;width:57%;bottom:0;top:0;display:flex}.scene svg{width:100%;height:100%}.intro{position:relative;padding:40px 0 40px 5%;max-width:56%}.intro h1{font-size:clamp(33px,3.5vw,50px);letter-spacing:1px;margin:9px 0}.intro p{font-size:16px;color:#526353}.kicker{font-size:13px;letter-spacing:2px;font-weight:700;color:#9d552a;display:flex;gap:10px;align-items:center}.kicker:before{content:"";width:25px;height:2px;background:#d78a3b}.intro .flex{margin-top:29px;gap:18px}.btn{background:var(--green);color:white;font-weight:650;font-size:15px;justify-content:center;min-height:46px;padding:11px 23px;border-radius:11px}.btn:hover:not(:disabled){color:#fff;background:#0d4738;transform:translateY(-1px)}.hero .btn{font-size:16px;padding:14px 26px;gap:22px}.btn.soft,.soft{background:var(--light);color:var(--green)}.btn.border{background:white;border:1px solid var(--border);color:var(--green)}
+.steps{display:flex;align-items:center;justify-content:center;gap:23px;margin:30px auto 36px;width:88%}.step{color:#717e77;white-space:nowrap;font-weight:600}.num,.mark{border-radius:50%;width:34px;height:34px;background:#e9ede6;justify-content:center;font-size:15px}.step.on{color:var(--green)}.on .num,.picked .num,.mark{background:var(--green);color:white}.line{height:1px;background:#d6ded5;flex:1;max-width:210px}.line.on{background:var(--green)}
+.section{margin-bottom:16px}.section .flex{font-size:14px}.progress{width:100px;background:#e2e9df;height:6px;border-radius:9px;overflow:hidden}.progress div{height:100%;background:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card,.panel,.option,.item{border:1px solid var(--border);background:white;border-radius:18px}.card{display:flex;align-items:center;gap:20px;padding:21px;text-align:left;box-shadow:0 3px 8px #22432c03}.card:hover{border-color:#6f9c85;box-shadow:0 5px 15px #103e3210;transform:translateY(-2px)}.cover{flex:none;width:27%;border-radius:11px;overflow:hidden}.cover svg{width:100%;display:block}.grow{flex:1}.tag{display:inline-flex;font-weight:650;background:var(--light);color:var(--green);font-size:12px;border-radius:6px;padding:3px 8px;gap:4px}.warm{background:#fdf0db;color:#975025}.card h3{margin:8px 0 6px;font-size:19px}.chev{background:#f5f7f3;color:#5a7167;width:34px;height:34px;justify-content:center;border-radius:50%;display:flex;align-items:center}
+footer{padding:28px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#718176;gap:6px;flex-wrap:wrap}footer button{color:var(--green)}.sheet{max-width:830px;margin:0 auto}.panel{padding:32px}.sheet>.row{margin-bottom:19px}.sheet .steps{margin:2px auto 28px;width:95%}.slide{padding:5% 6%;margin:18px 0 22px;border-radius:15px;background:#fff2d9;display:flex;flex-direction:column;gap:18px}.slide.pdf{background:#eaf2eb}.slide h2{font-size:clamp(26px,4vw,37px)}.slide p{font-size:18px;color:#344b42;line-height:1.9}.tip{border-top:1px solid #23473526;padding-top:15px;color:#435f51}.slide .cover{width:96px}.slide .row{gap:20px}.sheet h1,.manager h1{font-size:28px;margin-bottom:7px}.score{font:700 49px Georgia;color:var(--green)}.score span{font:600 16px 'Microsoft YaHei'}.vstack{display:grid;gap:14px}.option,.item{padding:15px 19px;display:flex;align-items:center;gap:14px;text-align:left;border-radius:12px}.option:hover,.picked,.item:hover{background:#f0f7ef;border-color:#54947d}.option .num{width:32px;height:32px}.space{margin-top:24px}.bar{margin:16px 0 23px;width:100%;height:7px}.result{text-align:center;padding:10px 0}.result p{margin-top:8px}.result .btn,.mark{margin:22px auto 0}.mark{width:54px;height:54px;font-size:24px;margin:0 auto 14px}
+input:not([type=checkbox]),select,textarea{width:100%;border:1px solid #d4ded5;border-radius:9px;background:#fff;padding:11px;margin-top:7px;outline-color:var(--green)}input[type=checkbox]{accent-color:var(--green);width:17px;height:17px;flex:none}.notice{background:#fff5dd;padding:12px 16px;color:#805025;font-size:14px;border-radius:10px}.manager .grid{grid-template-columns:34% 1fr;align-items:start}.manager .panel{padding:23px}.item{display:block;width:100%;overflow-wrap:anywhere}.item+.item{margin-top:10px}.item .row{margin-bottom:4px}.item strong{max-width:60%}.message{white-space:pre-line;background:#f2f6fb;border-radius:12px;padding:17px 21px;line-height:1.9;color:#30475c;overflow-wrap:anywhere}.message b{color:#3264a1}.data{border-bottom:1px solid var(--border);padding-bottom:14px;gap:12px;margin-top:18px}.data b{display:block;overflow-wrap:anywhere}.empty{text-align:center;padding:68px 18px}.empty h2{margin:16px}.empty .btn{margin:20px auto}.hist{padding:8px 0;font-size:14px}.top{margin:6px 0 22px}.tiny{font-size:13px}.flag{color:#a44718}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#183e32;color:white;padding:12px 18px;border-radius:10px;width:max-content;max-width:90%;box-shadow:0 4px 14px #14362322;z-index:5}#toast:empty{display:none}
+@media(max-width:1000px){.hero{min-height:260px}.intro{padding:30px 0 30px 4%}.intro p{font-size:14px;max-width:310px}.card{padding:15px;gap:12px}.card h3{font-size:17px}.scene{width:54%}.steps{width:94%}.manager .panel{padding:17px}}
+@media(max-width:760px){.wrap{width:92%}header .wrap{height:66px}.brand{font-size:16px;gap:6px}.brand small{font-size:8px;letter-spacing:1.2px}.brand svg{width:32px}nav button{font-size:13px;padding:6px 10px}nav .ico{display:none}main{padding-top:17px}.hero{border-radius:17px;display:flex;flex-direction:column;align-items:stretch;min-height:0}.scene{order:2}.intro{max-width:none;padding:24px 22px 0}.intro h1{font-size:31px;margin:5px 0}.intro .flex{margin:15px 0 0;gap:13px}.intro p{max-width:none}.hero .btn,.btn{padding:10px 16px;font-size:14px;gap:8px;min-height:43px}.scene{width:100%;position:relative;height:clamp(145px,46vw,250px);mask-image:linear-gradient(transparent,#000 24%);margin-top:2px;pointer-events:none}.scene svg{position:absolute;right:0;bottom:0;height:auto;width:100%}.intro{z-index:1}.grid,.manager .grid{grid-template-columns:1fr;gap:12px}.steps,.sheet .steps{width:100%;gap:8px;margin:22px auto}.step{font-size:13px;gap:5px}.num{width:24px;height:24px;font-size:12px}.section{margin-bottom:10px}h2{font-size:20px}.section .progress{width:54px}.card{padding:13px;gap:14px;border-radius:14px}.cover{width:83px}.card h3{margin:3px 0}.card small{font-size:12px}.chev{width:27px;height:27px}.tag{font-size:11px;padding:2px 6px}footer{font-size:11px;padding:18px 0}.panel{padding:18px}.sheet h1,.manager h1{font-size:23px}.sheet h2{font-size:20px}.slide h2{font-size:24px}.slide p{font-size:16px}.slide .cover{width:65px}.slide{padding:20px 16px}.plain,a{font-size:13px}.slide .row{gap:8px}.row{gap:6px}.btn{flex-shrink:0}.formgrid,.manager .data{grid-template-columns:1fr 1fr;gap:12px}.formgrid input,.formgrid select{font-size:14px;padding:10px 6px}.formgrid label{min-width:0;font-size:14px}.manager .top{align-items:start;flex-direction:column}.manager .list{max-height:240px;overflow:auto}.section .flex{font-size:12px}.kicker{font-size:12px}.slide .kicker{letter-spacing:0}.slide .kicker:before{display:none}.sheet .top{flex-wrap:wrap}.dot{padding:0 4px}.manager .row{flex-wrap:wrap}}
+@media(max-width:380px){.brand svg{display:none}nav button{padding:6px}.steps{gap:4px}.step{font-size:12px}.card{gap:9px}.card h3{font-size:16px}.panel{padding:14px}.btn{padding:9px 12px}.formgrid{grid-template-columns:1fr}}
+
+.brand img{display:block;width:69px;height:62px;object-fit:contain}.brand{font-size:19px;letter-spacing:1px}.brand small{font-weight:500;font-size:11px;letter-spacing:2px;margin-top:5px}.intro p{max-width:365px;text-wrap:pretty}.intro{max-width:50%}
+.courses{grid-template-columns:repeat(3,1fr);gap:15px}.courses .card{gap:15px;padding:18px 15px}.courses .cover{width:31%}.courses .card h3{margin:6px 0 4px}.courses .chev{width:26px;height:26px}.courses .card small{line-height:1.4;display:block}
+.source{font-size:14px;color:var(--green)}.source summary{cursor:pointer;font-weight:600}.source p,.source small{display:block;margin-top:12px}.scan{max-height:75vh;overflow:auto;margin-top:10px;border-radius:8px}.scan img{display:block;cursor:zoom-in;width:100%}.scan img.zoom{width:1100px;cursor:zoom-out}.originals{background:white;border-radius:12px;border:1px solid var(--border);padding:14px 19px;margin-bottom:18px}.originals .flex{flex-wrap:wrap}.manager .originals p{font-size:14px}.slide p{text-wrap:pretty}.slide h2{text-wrap:balance}@media(max-width:540px){.slide .row .cover{display:none}.slide .row h2{font-size:22px}}.slide .tip{font-size:15px}.formgrid label{min-width:0}.hero .flex{flex-wrap:wrap}
+@media(max-width:1040px){.courses .card{gap:10px;padding:15px 11px}.courses .card small{font-size:12px}.courses .chev{display:none}.courses .cover{width:33%}}
+@media(max-width:780px){.courses{grid-template-columns:1fr;gap:10px}.courses .card{gap:16px;padding:12px 14px}.courses .cover{width:85px}.courses .chev{display:flex}.courses .card h3{margin:2px 0}.intro{max-width:none}.brand img{width:48px;height:47px}.brand{font-size:15px}.brand small{font-size:9px;letter-spacing:1px}.intro p{font-size:14px;max-width:100%;text-wrap:balance}.hero .flex{gap:10px}.intro .flex small{font-size:12px}.slide .cover{width:60px}.slide .row{align-items:start}.slide .tip{font-size:14px}}
+@media(max-width:385px){.brand span{display:none}.intro{padding-left:15px;padding-right:15px}.hero .btn{padding:9px 12px}.hero .flex{gap:6px}.hero .flex small{font-size:11px}.hero .flex .ico{display:none}}
+
+.auth{max-width:480px;width:92%;margin:7vh auto;padding:30px}.auth label{display:block;margin:14px 0}.auth .flag,#notice{margin:12px 0}.auth img{width:82px;display:block;margin:0 auto 24px}
+.config{margin:0 0 18px}.manager .config .grid{grid-template-columns:1fr 1fr}.config .flex{flex-wrap:wrap}.panel.config #notice:empty{margin:0}.manager .tag{white-space:nowrap}.manager .notice{margin-top:12px}
+@media(max-width:760px){.manager .config .grid{grid-template-columns:1fr}.auth{padding:20px}.manager .top{flex-direction:row}.auth h1{font-size:24px}.config .row{gap:10px}.manager .item .row strong{max-width:54%}}
+.editor{max-width:1120px;width:93%;margin:auto}.tools,.group,.tabbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tools{justify-content:space-between}.mast{background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border);padding:13px 0}.mast .btn,.mini{font-size:14px;padding:8px 16px;min-height:38px}.mini{color:var(--green);border:1px solid var(--border);border-radius:8px;background:white}.mini:hover{background:var(--light)}.danger{color:#a44718}.title{margin:24px auto 20px}.tabbar{gap:23px;border-bottom:1px solid var(--border);margin-bottom:20px}.tabbar button{padding:9px 2px 13px;color:var(--muted);font-weight:600}.tabbar .on{border-bottom:3px solid var(--green);color:var(--green)}.editgrid{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}aside{position:sticky;top:92px;max-height:75vh;overflow:auto}aside button{padding:13px 14px;width:100%;text-align:left;border-radius:10px;margin-bottom:6px;overflow-wrap:anywhere}aside button.on{background:#e1efe4;font-weight:bold}.editor article,.editbox{padding:22px;margin:14px 0;border:1px solid var(--border);background:white;border-radius:15px;overflow-wrap:anywhere}.editor article:first-child{margin-top:0}.editor label{display:block;margin:13px 0 0;font-size:14px;font-weight:600}.editor label input,.editor label textarea,.editor label select{font-weight:400;font-size:15px}.editor textarea{resize:vertical}.review{display:flex;gap:16px;align-items:flex-start}.review .num{flex-shrink:0;color:#155742;background:#e4f0e6}.choices{display:flex;gap:8px 22px;flex-wrap:wrap;margin:12px 0}.choices span{color:var(--muted);padding:3px 7px}.choices .right{background:#e6f3e9;color:#115c43;border-radius:6px;font-weight:bold}.editor .answer{accent-color:var(--green);width:19px;height:19px;flex:none}.editor .opt{display:flex;gap:10px;align-items:center}.editor .opt input{margin-top:0}.editor details{margin:12px 0}.editor summary{cursor:pointer;font-weight:600}.editor .tip{white-space:pre-wrap}.editor{padding-bottom:8px}#toast{max-height:40vh}.editor input[type=file]{padding:6px}.review h3{font-size:17px}.editor .small{font-size:13px}.editor .mini{padding:6px 11px;min-height:33px}
+@media(max-width:750px){.editgrid{grid-template-columns:1fr;gap:10px}aside{position:static;max-height:180px}.mast .btn,.mini{padding:7px 10px;font-size:13px}.editor article{padding:16px}.tabbar{gap:12px;font-size:14px}.editor .title h1{font-size:23px}.review{gap:8px}.editor .grid{grid-template-columns:1fr}.editor input{min-width:0}.tools,.group{gap:7px}}
+</style><body><div id="root"></div><div id="toast" role="status"></div><script>const $=s=>document.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let state,m,tab=location.hash==='#quiz'?'quiz':location.hash==='#settings'?'settings':'docs',d=0,editing=-1,dirty=false,busy=false,timer
+const id=()=>crypto.randomUUID()
+function say(msg){$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3800)}
+const B=(t,a,c='mini',disable=false)=>`<button class="${c}" data-a="${a}" ${disable?'disabled':''}>${t}</button>`
+const section=()=>({id:id(),title:'',heading:'',body:'',tip:'',ref:null})
+const items=()=>m.docs.flatMap(x=>x.items.map(l=>({id:l.id,name:x.title+' / '+l.title,body:l.body})))
+const val=p=>p.split('.').reduce((o,k)=>o[k],m)
+const field=(n,p,k=0,max=100)=>`<label>${n}${k?`<textarea rows="${k}" maxlength="${max}" data-field="${p}">${esc(val(p))}</textarea>`:`<input maxlength="${max}" data-field="${p}" value="${esc(val(p))}">`}</label>`
+const moves=(path,i,n)=>`<div class="group">${B('上移','up:'+path+':'+i,'mini',!i)}${B('下移','down:'+path+':'+i,'mini',i===n-1)}${B('删除','del:'+path+':'+i,'mini danger')}</div>`
+function status(){return dirty?'有未保存的修改':state.dirty?'草稿已保存，尚未发布':'当前发布版 V'+state.version}
+function render(){
+ $('#root').innerHTML=`<div class="mast"><div class="editor tools"><div class="group"><a href="/admin/">← 招商工作台</a><span class="tag warm" id="status">${status()}</span></div><div class="group">${B('撤销草稿','discard','plain')}${B('保存草稿','save','btn soft')}${B('确认发布','publish','btn')}</div></div></div>
+ <div class="editor"><div class="tools title"><h1>加盟内容管理</h1><a href="/" target="_blank">查看已发布页面 ↗</a></div>
+ <div class="tabbar">${[['docs','课件管理 · '+m.docs.length],['quiz','试题审核 · '+m.questions.length],['settings','首页与规则']].map(([a,t])=>B(t,'tab:'+a,a===tab?'on':'')).join('')}</div>
+ ${tab==='docs'?docs():tab==='quiz'?questions():settings()}</div>`
+}
+function settings(){return `<article><h3>加盟端首页</h3>${field('主标题','title',0,40)}${field('介绍文字','intro',2,160)}${field('参考时长','time',0,30)}<label>及格分（1–100）<input type="number" min="1" max="100" data-field="pass" value="${m.pass}"></label><p class="space">所有试题均为单选，按答对题数占比换算成百分制，分数向下取整。发布后，未提交申请的用户需按新版重新学习。已提交的申请和历史成绩会保留。</p></article>`}
+function docs(){
+ const x=m.docs[d],p='docs.'+d
+ return `<div class="editgrid"><aside>${m.docs.map((v,i)=>B('0'.concat(i+1).slice(-2)+'　'+esc(v.title||'未命名课件')+'<br><small>'+v.items.length+' 个小节</small>','open:'+i,d===i?'on':'')).join('')}${B('＋ 新增课件','adddoc','btn soft')}</aside><div>
+ ${x?`<article><div class="tools"><h3>第 ${d+1} 章</h3>${moves('docs',d,m.docs.length)}</div><div class="grid">${field('课件名称',p+'.title',0,40)}${field('首页简介',p+'.caption',0,80)}</div>
+ <details open><summary>课件附件</summary><p class="tiny">支持 PDF、PPTX，最大 20 MB。替换文件会取消旧原页引用。请单独更新下方学习正文和相关试题。</p>
+ <div class="group">${x.file?`<a href="/admin/file/${x.file}">下载当前附件 ↗</a>${B('移除附件','remove','plain danger')}`:''}<input type="file" id="attach" accept=".pdf,.pptx"></div>
+ ${x.file?.length>1?`<label><input type="checkbox" data-field="${p}.share" ${x.share?'checked':''}> 发布时允许加盟人查看完整附件</label>`:'<small>原始资料仅供内部核对。</small>'}</details></article>
+ <div class="tools"><h3>学习小节 · ${x.items.length}</h3>${B('＋ 新增小节','additem')}</div>
+ ${x.items.map((l,i)=>{const o=p+'.items.'+i;return `<article id="s${i}"><div class="tools"><b>小节 ${i+1}</b>${moves(p+'.items',i,x.items.length)}</div>
+ <div class="grid">${field('小节名称',o+'.title',0,60)}${field('学习重点',o+'.heading')}</div>${field('正文',o+'.body',4,4000)}${field('提示（选填）',o+'.tip',2,1000)}
+ ${l.ref?`<div class="tools"><small>附原始资料第 ${l.ref} 页的预览或摘录</small>${B('取消引用','unref:'+i,'plain')}</div>`:''}<small>关联 ${m.questions.filter(q=>q.link===l.id).length} 道试题</small></article>`}).join('')}
+ ${B('＋ 新增小节','additem','btn soft')}`:'<p>请添加第一份课件。</p>'}</div></div>`
+}
+function questions(){
+ const choices=items()
+ return `<div class="tools"><div><h3>单选题 · 已审核 ${m.questions.filter(q=>q.approved).length} / ${m.questions.length}</h3><p class="tiny">绿色为正确答案。修改题目或关联小节后需重新审核。</p></div>${B('＋ 新增试题','addq','btn')}</div>
+ ${m.questions.map((q,i)=>{
+ const p='questions.'+i,l=choices.find(x=>x.id===q.link)
+ return `<article id="q${i}"><div class="review"><div class="num">${i+1}</div><div class="grow"><div class="tools"><span class="tag ${q.approved?'':'warm'}">${q.approved?'已审核':'待审核'}</span><small class="${l?'':'flag'}">${esc(l?.name||'待关联复习小节')}</small></div>
+ ${editing===i?`${field('题干',p+'.text',2,300)}<p class="space">点选正确答案</p>${q.opts.map((o,j)=>`<label class="opt"><input class="answer" type="radio" name="answer" data-field="${p}.answer" value="${j}" ${j===q.answer?'checked':''}>${'ABC'[j]}<input maxlength="200" data-field="${p}.opts.${j}" value="${esc(o)}"></label>`).join('')}
+ <label>答错后复习<select data-field="${p}.link"><option value="">请选择小节</option>${choices.map(v=>`<option value="${v.id}" ${v.id===q.link?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`:`
+ <h3 style="margin:10px 0">${esc(q.text||'未命名试题')}</h3><div class="choices">${q.opts.map((o,j)=>`<span class="${q.answer===j?'right':''}">${'ABC'[j]}. ${esc(o)} ${q.answer===j?'✓':''}</span>`).join('')}</div>`}
+ ${l?`<details><summary>对照学习正文</summary><p class="tip">${esc(l.body)}</p></details>`:''}
+ <div class="tools space">${moves('questions',i,m.questions.length)}<div class="group">${B(editing===i?'收起':'编辑','edit:'+i)}${B(q.approved?'撤回审核':'审核通过','approve:'+i,'btn soft')}</div></div></div></div></article>`
+ }).join('')}`
+}
+async function api(body,file){
+ const r=await fetch('/admin/'+(file?'upload':'content'),{method:'POST',headers:{'Content-Type':file?'application/octet-stream':'application/json'},body:file||JSON.stringify(body)})
+ if(r.status===401)throw Error('登录过期，请另开工作台登录，再回此页保存')
+ const x=await r.json();if(!r.ok)throw Error(x.error);return x
+}
+function touch(){dirty=true;$('#status').textContent=status()}
+function invalidate(ids){m.questions.forEach(q=>{if(ids.includes(q.link))q.approved=false})}
+document.addEventListener('input',e=>{
+ const t=e.target,p=t.dataset.field;if(!p)return
+ const keys=p.split('.'),last=keys.pop()
+
+ const o=keys.length?val(keys.join('.')):m
+ o[last]=t.type==='radio'||t.type==='number'?Number(t.value):t.type==='checkbox'?t.checked:t.value
+ if(keys[0]==='questions'){m.questions[keys[1]].approved=false;if(t.tagName==='SELECT'||t.type==='radio')render();else{const tag=t.closest('article').querySelector('.tag');tag.textContent='待审核';tag.classList.add('warm');const button=t.closest('article').querySelector('[data-a^=approve]');button.textContent='审核通过'}}
+ if(keys[2]==='items')invalidate([o.id]);if(p==='docs.'+d+'.title')$('aside .on').textContent=o.title||'未命名课件'
+ touch()
+})
+async function run(f){if(busy)return;busy=true;$('#root').inert=true;try{await f()}catch(e){say(e.message)}finally{busy=false;$('#root').inert=false}}
+function detach(x){x.file='';x.share=false;x.items.forEach(l=>l.ref=null);invalidate(x.items.map(l=>l.id))}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='attach'||!e.target.files[0])return
+ const file=e.target.files[0]
+ run(async()=>{if(file.size>20971520)throw Error('文件不能超过 20 MB');const {id}=await api(null,file),x=m.docs[d];detach(x);x.file=id;touch();render();say('已上传，请保存草稿或发布')})
+})
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return
+ run(async()=>{
+ const [op,k,n]=a.split(':'),i=Number(n),j=Number(k),x=m.docs[d]
+ let focus='',mutate=true
+ if(['save','publish','discard'].includes(op)){
+  if(op!=='save'&&!confirm(op==='publish'?'发布当前全部内容？未提交的申请人需要重新学习。':'放弃所有未发布修改，恢复当前发布版？'))return
+  state=await api({action:op,rev:state.rev,model:m});m=state.model;dirty=false
+  if(op==='discard'){d=0;editing=-1}
+  render();say(op==='publish'?'已发布，加盟端刷新后生效':op==='save'?'草稿已保存':'已撤销草稿');return
+ }
+ if(op==='tab'){tab=k;editing=-1;mutate=false;history.replaceState(null,'','#'+k);scrollTo(0,0)}
+ if(op==='open'){d=j;mutate=false;scrollTo(0,0)}
+ if(op==='adddoc'){d=m.docs.push({id:id(),title:'新课件',caption:'',file:'',share:false,items:[section()]})-1;scrollTo(0,0)}
+ if(op==='additem')focus='s'+(x.items.push(section())-1)
+ if(op==='remove'){if(!confirm('移除附件并取消旧原页引用？'))return;detach(x)}
+ if(op==='unref'){x.items[j].ref=null;invalidate([x.items[j].id])}
+ if(op==='addq'){editing=m.questions.push({id:id(),text:'',opts:['','',''],answer:0,link:'',approved:false})-1;focus='q'+editing}
+ if(op==='edit'){editing=editing===j?-1:j;mutate=false;focus='q'+j}
+ if(op==='approve'){const q=m.questions[j];if(!q.approved&&(!q.text.trim()||q.opts.some(o=>!o.trim())||new Set(q.opts.map(v=>v.trim())).size!==3||!items().some(v=>v.id===q.link)))throw Error('请补全题目、不同的选项和复习小节');q.approved=!q.approved;editing=-1}
+ if(['up','down','del'].includes(op)){
+ const arr=val(k),next=i+(op==='up'?-1:1)
+ if(op==='del'){
+  if(!confirm('确认删除？发布前可通过撤销草稿恢复到已发布版本。关联试题会保留，需重新关联。'))return
+  const ids=k==='docs'?arr[i].items.map(l=>l.id):[arr[i].id];invalidate(ids)
+  m.questions.forEach(q=>{if(ids.includes(q.link))q.link=''})
+  arr.splice(i,1);if(k==='docs')d=Math.max(0,Math.min(d,arr.length-1))
+ }else{[arr[i],arr[next]]=[arr[next],arr[i]];if(k==='docs')d=next;else focus=(k==='questions'?'q':'s')+next}
+ editing=-1
+ }
+ if(mutate)touch();render()
+ if(focus)document.getElementById(focus)?.scrollIntoView({block:'center'})
+ })
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+run(async()=>{state=await api({action:'load'});m=state.model;render()})
+</script></body></html>

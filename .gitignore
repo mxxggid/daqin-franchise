@@ -1,0 +1,9 @@
+/data/
+/private/
+*.sqlite*
+.env*
+*.log
+*.key
+*.pem
+*.zip
+node_modules/
