@@ -7,7 +7,13 @@ module.exports=function(db){
  const serialized=JSON.stringify(seed)
  db.prepare('INSERT OR IGNORE INTO course VALUES(1,1,1,?,?)').run(serialized,serialized)
  const read=()=>db.prepare('SELECT * FROM course WHERE id=1').get()
- const current=()=>{const {live,version}=read();return {...JSON.parse(live),version}}
+ const publishedVersion=db.prepare('SELECT version FROM course WHERE id=1')
+ let published
+ const current=()=>{
+  const {version}=publishedVersion.get()
+  if(published?.version!==version)published={...JSON.parse(read().live),version}
+  return published
+ }
  const state=()=>{const {rev,draft,version,live}=read();return {rev,version,dirty:draft!==live,model:JSON.parse(draft)}}
  const fileExists=id=>/^[0-2]$/.test(id)||!!db.prepare('SELECT 1 FROM materials WHERE id=?').get(id)
  function validate(m,publish){

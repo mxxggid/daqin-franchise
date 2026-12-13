@@ -77,8 +77,14 @@ function stage(){
  return {link:bot?{ready:bot.ready,closed:bot.closed,ticket:bot.ticket,status:bot.status}:null,botError,enabled,verified:!!channel,pending:!!confirming,test:confirming?.id||'',busy:loading.has('test')}
 }
 function logStatus(status){console.log(new Date().toISOString(),status)}
-function allData(){
- return {rows:records().map(({job,receiver,corp,next,...r})=>r),...stage()}
+// SQLite changes and in-memory notification state both affect the dashboard.
+const revisionSeed=hex(12)
+const changes=db.prepare('SELECT total_changes() AS n')
+function allData(previous){
+ const status=stage()
+ const revision=digest(revisionSeed+changes.get().n+JSON.stringify(status))
+ if(previous===revision)return {unchanged:true}
+ return {revision,rows:records().map(({job,receiver,corp,next,...r})=>r),...status}
 }
 function transaction(id,type,p,test=false){
  const s=JSON.parse(db.prepare('SELECT val FROM sessions WHERE id=?').get(id)?.val||'null')||initial()
@@ -171,7 +177,7 @@ async function admin(route,p,req,res){
  if(route==='logout'){
   sessions.delete(digest(jar(req,cookieName)));cookie(res,cookieName,'',0);return {ok:true}
  }
- if(route==='state')return allData()
+ if(route==='state')return allData(p.revision)
  if(route==='decide'){
   const r=getRecord(p.id)
   check(r,'未找到申请')
@@ -207,15 +213,28 @@ async function admin(route,p,req,res){
  }
  problem('操作无效')
 }
+const {gzip}=require('node:zlib')
+const logo=fs.readFileSync(path.join(__dirname,'ui','logo.webp'))
 const pages=Object.fromEntries(['entry','login','manager','join','editor'].map(n=>[n,fs.readFileSync(path.join(__dirname,'ui',n+'.html'),'utf8')]))
 const pdf=['加盟流程','加盟政策 (1)','招商制度（加盟宝典） (1)']
 const server=http.createServer(async(req,res)=>{
- const send=(status,obj)=>{res.statusCode=status;res.end(JSON.stringify(obj))}
+ function respond(text){
+  if(text.length<1024)return res.end(text)
+  res.setHeader('Vary','Accept-Encoding')
+  if(!/\bgzip\b(?!\s*;\s*q=0(?:\.0*)?(?:,|$))/i.test(req.headers['accept-encoding']||''))return res.end(text)
+  gzip(text,{level:4},(err,buf)=>{
+   if(res.destroyed)return
+   if(err)return res.end(text)
+   res.setHeader('Content-Encoding','gzip')
+   res.end(buf)
+  })
+ }
+ const send=(status,obj)=>{res.statusCode=status;respond(JSON.stringify(obj))}
  const page=(name,setup=false)=>{
   const nonce=hex(16)
   res.setHeader('Content-Type','text/html; charset=utf-8')
   res.setHeader('Content-Security-Policy',"default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'")
-  res.end(pages[name].replace('<script>','<script nonce="'+nonce+'">').replace('IS_SETUP',String(setup)))
+  respond(pages[name].replace('<script>','<script nonce="'+nonce+'">').replace('IS_SETUP',String(setup)))
  }
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer')
@@ -224,6 +243,11 @@ const server=http.createServer(async(req,res)=>{
  const route=req.url
  try{
   if(req.method==='GET'){
+   if(route==='/assets/logo-94581d76.webp'){
+    res.setHeader('Content-Type','image/webp')
+    res.setHeader('Cache-Control','public, max-age=31536000, immutable')
+    return res.end(logo)
+   }
    if(route==='/')return page(visitor(req)?'join':'entry')
    if((route.startsWith('/preview/')||route.startsWith('/material/'))&&!visitor(req))return send(401,{})
    if(/^\/preview\/[0-2]-[2359]$/.test(route)){
