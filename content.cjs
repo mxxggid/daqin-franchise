@@ -19,17 +19,22 @@ module.exports=function(db){
  function validate(m,publish){
   const ids=new Set(),lessons=new Set()
   function id(v){check(typeof v==='string'&&/^[a-zA-Z0-9-]{1,50}$/.test(v)&&!ids.has(v),'内容编号重复');ids.add(v)}
-  const str=(v,n,field,required=true)=>check(typeof v==='string'&&v.length<=n&&(!publish||!required||v.trim()),'请检查'+field+'，上限 '+n+' 字')
+  const str=(v,n,field,required=true)=>{
+   check(typeof v==='string',field+'格式不正确')
+   check(v.length<=n,field+'最多 '+n+' 字，当前 '+v.length+' 字')
+   check(!publish||!required||v.trim(),'请填写'+field)
+  }
   str(m.title,40,'首页标题');str(m.intro,160,'首页介绍');str(m.time,30,'学习时长',false)
   check(Number.isInteger(m.pass)&&m.pass>0&&m.pass<=100,'及格分需为 1 至 100 的整数')
   check(Array.isArray(m.docs)&&m.docs.length<=50&&(!publish||m.docs.length),'请保留 1 至 50 份课件')
-  for(const d of m.docs){
+  for(const [di,d] of m.docs.entries()){
    id(d.id);str(d.title,40,'课件标题');str(d.caption,80,'课件简介',false)
    check(!d.file||(typeof d.file==='string'&&/^(?:[0-2]|[a-f0-9]{32}\.(?:pdf|pptx))$/.test(d.file)&&fileExists(d.file)),'附件不存在')
    check(typeof d.share==='boolean'&&(!d.share||(d.file&&d.file.length>1)),'原始内部文件不允许直接公开，请另传审核过的附件')
    check(Array.isArray(d.items)&&(!publish||d.items.length),'每份课件至少需要一个小节')
-   for(const l of d.items){
-    id(l.id);lessons.add(l.id);str(l.title,60,'小节名称');str(l.heading,100,'学习重点');str(l.body,4000,'正文');str(l.tip,1000,'小节提示',false)
+   for(const [li,l] of d.items.entries()){
+    const at='第 '+(di+1)+' 章第 '+(li+1)+' 小节的'
+    id(l.id);lessons.add(l.id);str(l.title,60,at+'小节名称');str(l.heading,300,at+'学习重点',false);str(l.body,4000,at+'正文');str(l.tip,1000,at+'小节提示',false)
     check(!l.ref||seed.docs.some(doc=>doc.id===d.id&&doc.file===d.file&&doc.items.some(o=>o.id===l.id&&o.ref===l.ref)),'原页引用与课件不一致')
    }
   }

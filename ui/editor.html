@@ -59,13 +59,13 @@ function docs(){
  ${x.file?.length>1?`<label><input type="checkbox" data-field="${p}.share" ${x.share?'checked':''}> 发布时允许加盟人查看完整附件</label>`:'<small>原始资料仅供内部核对。</small>'}</details></article>
  <div class="tools"><h3>学习小节 · ${x.items.length}</h3>${B('＋ 新增小节','additem')}</div>
  ${x.items.map((l,i)=>{const o=p+'.items.'+i;return `<article id="s${i}"><div class="tools"><b>小节 ${i+1}</b>${moves(p+'.items',i,x.items.length)}</div>
- <div class="grid">${field('小节名称',o+'.title',0,60)}${field('学习重点',o+'.heading')}</div>${field('正文',o+'.body',4,4000)}${field('提示（选填）',o+'.tip',2,1000)}
+ ${field('小节名称',o+'.title',0,60)}<label>学习重点（选填）<span class="tiny" style="float:right">${val(o+'.heading').length} / 300</span><textarea rows="2" maxlength="300" data-field="${o}.heading" placeholder="留空时，学习页会使用小节名称作为标题">${esc(val(o+'.heading'))}</textarea></label>${field('正文',o+'.body',4,4000)}${field('提示（选填）',o+'.tip',2,1000)}
  ${l.ref?`<div class="tools"><small>附原始资料第 ${l.ref} 页的预览或摘录</small>${B('取消引用','unref:'+i,'plain')}</div>`:''}<small>关联 ${m.questions.filter(q=>q.link===l.id).length} 道试题</small></article>`}).join('')}
  ${B('＋ 新增小节','additem','btn soft')}`:'<p>请添加第一份课件。</p>'}</div></div>`
 }
 function questions(){
  const choices=items()
- return `<div class="tools"><div><h3>单选题 · 已审核 ${m.questions.filter(q=>q.approved).length} / ${m.questions.length}</h3><p class="tiny">绿色为正确答案。修改题目或关联小节后需重新审核。</p></div>${B('＋ 新增试题','addq','btn')}</div>
+ return `<div class="tools"><div><h3>单选题 · 已审核 ${m.questions.filter(q=>q.approved).length} / ${m.questions.length}</h3><p class="tiny">满分 100 分，所有题目等权，按答对比例向下取整。${m.questions.length&&m.pass>0&&m.pass<=100?'及格 '+m.pass+' 分，至少答对 '+Math.ceil(m.questions.length*m.pass/100)+' 题。':''}</p><p class="tiny">绿色为正确答案。修改题目或关联小节后需重新审核。</p></div>${B('＋ 新增试题','addq','btn')}</div>
  ${m.questions.map((q,i)=>{
  const p='questions.'+i,l=choices.find(x=>x.id===q.link)
  return `<article id="q${i}"><div class="review"><div class="num">${i+1}</div><div class="grow"><div class="tools"><span class="tag ${q.approved?'':'warm'}">${q.approved?'已审核':'待审核'}</span><small class="${l?'':'flag'}">${esc(l?.name||'待关联复习小节')}</small></div>
@@ -85,6 +85,7 @@ function touch(){dirty=true;$('#status').textContent=status()}
 function invalidate(ids){m.questions.forEach(q=>{if(ids.includes(q.link))q.approved=false})}
 document.addEventListener('input',e=>{
  const t=e.target,p=t.dataset.field;if(!p)return
+ if(p.endsWith('.heading'))t.previousElementSibling.textContent=t.value.length+' / 300'
  const keys=p.split('.'),last=keys.pop()
 
  const o=keys.length?val(keys.join('.')):m
