@@ -214,7 +214,7 @@ async function admin(route,p,req,res){
  problem('操作无效')
 }
 const {gzip}=require('node:zlib')
-const storefront=fs.readFileSync(path.join(__dirname,'ui','store-78d99482.webp'))
+const storefront=fs.readFileSync(path.join(__dirname,'ui','store-b98bf1e9.webp'))
 const logo=fs.readFileSync(path.join(__dirname,'ui','logo.webp'))
 const pages=Object.fromEntries(['entry','login','manager','join','editor'].map(n=>[n,fs.readFileSync(path.join(__dirname,'ui',n+'.html'),'utf8')]))
 const pdf=['加盟流程','加盟政策 (1)','招商制度（加盟宝典） (1)']
@@ -244,10 +244,10 @@ const server=http.createServer(async(req,res)=>{
  const route=req.url
  try{
   if(req.method==='GET'){
-   if(route==='/assets/store-78d99482.webp'||route==='/assets/logo-94581d76.webp'){
+   if(route==='/assets/store-b98bf1e9.webp'||route==='/assets/logo-94581d76.webp'){
     res.setHeader('Content-Type','image/webp')
     res.setHeader('Cache-Control','public, max-age=31536000, immutable')
-    return res.end(route==='/assets/store-78d99482.webp'?storefront:logo)
+    return res.end(route==='/assets/store-b98bf1e9.webp'?storefront:logo)
    }
    if(route==='/')return page(visitor(req)?'join':'entry')
    if((route.startsWith('/preview/')||route.startsWith('/material/'))&&!visitor(req))return send(401,{})

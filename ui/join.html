@@ -35,6 +35,18 @@ body[aria-busy=true]::after{content:attr(data-wait);position:fixed;z-index:9999;
 @media(min-width:761px){.hero{display:grid;grid-template-columns:43% 57%;min-height:0}.scene{position:relative;grid-column:2;grid-row:1;align-self:stretch;width:100%;aspect-ratio:1208/679}.scene img{position:absolute;inset:0}.intro{grid-column:1;grid-row:1;max-width:none;padding:26px 4% 26px 10%}.intro .flex{flex-wrap:wrap}}
 @media(min-width:761px) and (max-width:1000px){.hero .intro{padding:14px 12px 14px 6%}.hero .intro h1{font-size:29px;margin:6px 0}.hero .intro p{font-size:14px;line-height:1.55}.hero .intro .flex{gap:8px;margin-top:12px}.hero .btn{padding:10px 13px;font-size:14px;gap:8px}.hero .flex small{font-size:12px}}
 @media(max-width:760px){.scene{mask-image:none;height:auto;aspect-ratio:1208/679;margin-top:16px}.scene img{height:auto}}
+
+.hero{background:linear-gradient(115deg,#fff4d8,#fffaee 51%,#e5eed1)}
+@media(min-width:761px){
+.hero{min-height:clamp(253px,28vw,326px)}
+.hero .scene{position:absolute;inset:0 0 0 auto;width:67%;height:100%;aspect-ratio:auto;grid-column:auto;grid-row:auto;mask-image:linear-gradient(96deg,transparent 2%,rgba(0,0,0,.06) 10%,rgba(0,0,0,.8) 28%,#000 37%)}
+.hero .scene img{object-position:55% 30%}
+.hero .intro{z-index:1}
+}
+@media(max-width:760px){
+.hero .scene{aspect-ratio:2;margin-top:0;mask-image:linear-gradient(transparent,#000 17%)}
+.hero .intro{padding-bottom:12px}
+}
 </style><body><header><div class="wrap row"><button class="brand" data-go="home"><img alt="大秦果果" src="/assets/logo-94581d76.webp"><span>加盟中心<small>大秦果果</small></span></button><span class="tag">加盟申请</span></div></header><div class="wrap"><main></main><footer></footer></div><div id="toast" role="status"></div><script>
 let docs,bounds,captions,sources,lessons,quiz,model,files
 function loadModel(m){
@@ -76,7 +88,7 @@ const cover=d=>'<div class="cover">'+covers[d%3]+'</div>'
 const tags=d=>`<span class="tag ${d===1?'warm':''}">${ic('book')} 第 ${d+1} 章</span>`
 function home(){
  const completed=docs.filter((_,i)=>complete(i)).length
- return `<section class="hero"><div class="scene"><img src="/assets/store-78d99482.webp" alt="大秦果果门店，鲜美水果 品质生活" width="1208" height="679" fetchpriority="high"></div><div class="intro"><div class="kicker">大秦果果 · 加盟指南</div><h1>${esc(model.title)}</h1><p>${s.submitted?'已提交申请，请等待招商经理审核。':s.passed?'测评已通过，现在可以填写加盟申请。':s.review.length?'请先复习答错的知识点，再重新参加测评。':esc(model.intro)}</p><div class="flex">${btn(label(),'next','btn','arrow')}<small>${ic('clock')} &nbsp;${esc(model.time)} · ${quiz.length} 道题</small></div></div></section>${steps()}
+ return `<section class="hero"><div class="scene"><img src="/assets/store-b98bf1e9.webp" alt="大秦果果门店，鲜美水果 品质生活" width="1336" height="668" fetchpriority="high"></div><div class="intro"><div class="kicker">大秦果果 · 加盟指南</div><h1>${esc(model.title)}</h1><p>${s.submitted?'已提交申请，请等待招商经理审核。':s.passed?'测评已通过，现在可以填写加盟申请。':s.review.length?'请先复习答错的知识点，再重新参加测评。':esc(model.intro)}</p><div class="flex">${btn(label(),'next','btn','arrow')}<small>${ic('clock')} &nbsp;${esc(model.time)} · ${quiz.length} 道题</small></div></div></section>${steps()}
  <div class="row section"><h2>学习资料</h2><div class="flex muted">已完成 ${completed} / ${docs.length} 章 <div class="progress"><div style="width:${s.read.length*100/lessons.length}%"></div></div></div></div><div class="grid courses">
  ${docs.map((n,d)=>`<button class="card" data-go="doc${d}">${cover(d)}<div class="grow">${tags(d)}<h3>${n}</h3><small>${complete(d)?'已完成':missing(d)===bounds[d]?captions[d]:'已读 '+s.read.filter(i=>part(i)===d).length+' / '+(bounds[d+1]-bounds[d])+' 节'}</small></div><span class="chev">${ic(complete(d)?'check':'next')}</span></button>`).join('')}</div>`
 }
