@@ -47,6 +47,37 @@ body[aria-busy=true]::after{content:attr(data-wait);position:fixed;z-index:9999;
 .hero .scene{aspect-ratio:2;margin-top:0;mask-image:linear-gradient(transparent,#000 17%)}
 .hero .intro{padding-bottom:12px}
 }
+
+.sheet:has(.lesson){max-width:780px}
+.lesson{overflow:hidden;background:#fff;border:1px solid #dce6dc;border-radius:22px;box-shadow:0 5px 22px #12372808}
+.lessonHead{background:linear-gradient(110deg,#0c5143,#14735b);color:#fff;padding:24px 34px 22px;position:relative;isolation:isolate}
+.lessonHead:after{content:"";position:absolute;right:-45px;top:-104px;width:190px;height:190px;border:22px solid #ffffff09;border-radius:50%;box-shadow:0 0 0 25px #ffffff08;z-index:-1}
+.lessonHead .row{gap:10px;flex-wrap:nowrap;font-size:16px;font-weight:650}
+.lessonHead small{color:#ffdfa6;white-space:nowrap;font-size:13px;font-weight:500}
+.lessonTrack{display:flex;gap:6px;margin-top:16px}
+.lessonTrack span{flex:1;height:4px;background:#ffffff3d;border-radius:6px}
+.lessonTrack .seen{background:#a4dfba}.lessonTrack .here{background:#ffcc7e}
+.lessonBody{padding:30px 34px 24px}
+.lessonHeading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}
+.lessonHeading .cover{width:80px;display:block;border-radius:16px}
+.lessonHeading h2{color:#123f35;line-height:1.4;font-size:26px;white-space:pre-line;margin:0}
+.lessonHeading .kicker{font-size:13px;margin-bottom:8px;letter-spacing:.8px}
+.lessonCopy{white-space:pre-line;line-height:1.95;font-size:17px;color:#243e38;margin:0}
+.lessonNote{background:#fff6e2;padding:17px 20px;border-radius:14px;margin-top:24px;color:#62482b;font-size:15px;white-space:pre-line;line-height:1.8}
+.lessonNote b{display:flex;align-items:center;gap:7px;font-size:14px;color:#965411;margin-bottom:5px}
+.lesson .source{background:#f5f8f5;padding:13px 15px;margin-top:18px;border-radius:12px;line-height:1.65}
+.lesson .source summary{font-size:14px}
+.lessonActions{padding:18px 34px;border-top:1px solid #e6ede7;gap:12px}
+.lessonActions .btn{min-height:48px;padding:12px 24px}
+.lessonActions .plain{min-height:44px}
+@media(max-width:760px){
+.lesson{border-radius:18px}.lessonHead{padding:19px 19px 18px}.lessonBody{padding:22px 18px 18px}
+.lessonHead .row{font-size:15px}.lessonTrack{margin-top:13px}
+.lessonHeading .cover{width:61px;border-radius:12px}.lessonHeading h2{font-size:22px}
+.lessonHeading{margin-bottom:14px;gap:10px}.lessonCopy{font-size:16px;line-height:1.9}
+.lessonNote{padding:13px 15px;font-size:14px;margin-top:18px}.lessonActions{padding:14px 18px}
+.lessonActions .btn{min-height:45px;padding:11px 17px}.lesson .source{margin-top:15px;padding:11px 12px}
+}
 </style><body><header><div class="wrap row"><button class="brand" data-go="home"><img alt="大秦果果" src="/assets/logo-94581d76.webp"><span>加盟中心<small>大秦果果</small></span></button><span class="tag">加盟申请</span></div></header><div class="wrap"><main></main><footer></footer></div><div id="toast" role="status"></div><script>
 let docs,bounds,captions,sources,lessons,quiz,model,files
 function loadModel(m){
@@ -84,8 +115,9 @@ const route=()=>s.submitted?'done':s.passed?'form':s.review.length?'review':s.re
 const label=()=>({done:'查看提交记录',form:'填写申请',review:'复习错题',quiz:s.history.length?'重新测评':'开始测评',learn:s.read.length?'继续学习':'开始学习'})[route()]
 const steps=()=>{let n=s.submitted?3:s.passed?2:s.read.length===lessons.length?1:0;return '<div class="steps">'+['学习资料','知识测评','提交申请'].map((a,i)=>(i?'<div class="line '+(n>=i?'on':'')+'"></div>':'')+`<div class="step ${i<=n?'on':''}"><div class="num">${i<n?ic('check'):i+1}</div>${a}</div>`).join('')+'</div>'}
 const topBar=()=>`<div class="row top">${btn(ic('back')+' 学习首页','home','plain')}<small>大秦果果 · 加盟申请</small></div>`
-const cover=d=>'<div class="cover">'+covers[d%3]+'</div>'
-const tags=d=>`<span class="tag ${d===1?'warm':''}">${ic('book')} 第 ${d+1} 章</span>`
+const stepsArt='<svg viewBox="0 0 100 80" aria-hidden="true"><rect width="100" height="80" fill="#d3e9e0"/><g transform="rotate(-8 50 40)"><rect x="23" y="10" width="51" height="64" rx="6" fill="#155848"/><rect x="28" y="16" width="41" height="53" rx="3" fill="#fffaf0"/><rect x="38" y="7" width="21" height="13" rx="4" fill="#ffad40"/><path d="M35 32h26M35 42h24M35 52h12" stroke="#719d8e" stroke-width="4" stroke-linecap="round"/></g><circle cx="70" cy="56" r="17" fill="#ef871a"/><path d="m62 56 6 6 11-13" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/></svg>'
+const cover=d=>'<div class="cover">'+(docs[d]==='加盟流程'?stepsArt:covers[docs[d]==='加盟费用'?1:docs[d]==='加盟政策'?2:docs[d]==='企业文化'?0:d%3])+'</div>'
+const tags=d=>`<span class="tag ${docs[d]==='加盟费用'?'warm':''}">${ic('book')} 第 ${d+1} 章</span>`
 function home(){
  const completed=docs.filter((_,i)=>complete(i)).length
  return `<section class="hero"><div class="scene"><img src="/assets/store-b98bf1e9.webp" alt="大秦果果门店，鲜美水果 品质生活" width="1336" height="668" fetchpriority="high"></div><div class="intro"><div class="kicker">大秦果果 · 加盟指南</div><h1>${esc(model.title)}</h1><p>${s.submitted?'已提交申请，请等待招商经理审核。':s.passed?'测评已通过，现在可以填写加盟申请。':s.review.length?'请先复习答错的知识点，再重新参加测评。':esc(model.intro)}</p><div class="flex">${btn(label(),'next','btn','arrow')}<small>${ic('clock')} &nbsp;${esc(model.time)} · ${quiz.length} 道题</small></div></div></section>${steps()}
@@ -96,11 +128,19 @@ function reader(){
  const d=part(page),[title,point,body,note]=lessons[page],end=page===bounds[d+1]-1
  const text=review?(s.review.length>1?'复习下一处':'完成复习，重新测评'):!end?'下一节':s.submitted?'返回首页':s.passed?'填写申请':s.review.length?'查看复习进度':s.read.length+Number(!s.read.includes(page))===lessons.length?'开始测评':'继续学习'
  const [ref,index]=sources[page]||[],url=refs[index+'-'+ref]
- return `${topBar()}<section class="panel"><div class="row"><span>${tags(d)}　${review?'错题复习':docs[d]}</span><small>第 ${page-bounds[d]+1} / ${bounds[d+1]-bounds[d]} 节</small></div>
- <div class="slide ${d===1?'':'pdf'}"><div class="row"><div>${point.trim()?'<div class="kicker">'+title+'</div>':''}<h2 style="margin-top:12px;overflow-wrap:anywhere;white-space:pre-line">${point.trim()||title}</h2></div>${cover(d)}</div><p>${body}</p><div class="tip">${note}</div></div>
+ const total=bounds[d+1]-bounds[d],pos=page-bounds[d]+1
+ const heading=point.trim(),long=heading.length>30
+ return `${topBar()}<section class="lesson">
+ <div class="lessonHead"><div class="row"><span>${review?'错题复习':'第 '+(d+1)+' 章'} · ${docs[d]}</span><small>第 ${pos} / ${total} 节</small></div>
+ <div class="lessonTrack" aria-hidden="true">${Array.from({length:total},(_,i)=>'<span class="'+(i===pos-1?'here':s.read.includes(bounds[d]+i)?'seen':'')+'"></span>').join('')}</div></div>
+ <article class="lessonBody">
+ <div class="lessonHeading"><div>${heading&&!long&&heading!==title?'<div class="kicker">'+title+'</div>':''}<h2>${long?title:heading||title}</h2></div>${cover(d)}</div>
+ ${long?'<p class="lessonCopy" style="font-weight:600;margin-bottom:14px">'+heading+'</p>':''}
+ <p class="lessonCopy">${body}</p>
+ ${note.trim()?'<aside class="lessonNote"><b>'+ic('book')+' 学习提示</b>'+note+'</aside>':''}
  ${files[d]?`<a target="_blank" rel="noopener" href="/material/${files[d]}">打开课件附件 ↗</a>`:""}
- ${ref?`<details class="source"><summary>${ic('file')} 《${docs[d]}》第 ${ref} 页　${url?'查看原页':'查看摘录'}</summary>${url?`<small>点击原页可放大，再次点击恢复。</small><div class="scan"><img data-src="${url}" decoding="async" alt="${docs[d]}第${ref}页"></div>`:'<p>“到指定培训门店参加为期 7 天 (0.5天理论+6.5 天实操)的新店员工培训，培训通过后方可开业。”</p>'}</details>`:""}
- <div class="row space">${!review&&page>bounds[d]?btn('上一节','prev','plain'):btn('返回目录','home','plain')}${btn(text,'read','btn','arrow')}</div></section>`
+ ${ref?`<details class="source"><summary>${ic('file')} 《${['加盟流程','加盟政策','加盟宝典'][index]}》第 ${ref} 页　${url?'查看原页':'查看摘录'}</summary>${url?`<small>点击原页可放大，再次点击恢复。</small><div class="scan"><img data-src="${url}" decoding="async" alt="${docs[d]}第${ref}页"></div>`:'<p>“到指定培训门店参加为期 7 天 (0.5天理论+6.5 天实操)的新店员工培训，培训通过后方可开业。”</p>'}</details>`:""}
+ </article><div class="row lessonActions">${!review&&page>bounds[d]?btn(ic('back')+' 上一节','prev','plain'):btn('返回目录','home','plain')}${btn(text,'read','btn','arrow')}</div></section>`
 }
 function exam(){
  return `${topBar()}<section class="panel"><div class="row"><h3>加盟知识测评</h3><small>单选 · ${model.pass} 分通过</small></div><div class="progress bar"><div style="width:${(q+1)*100/quiz.length}%"></div></div><span class="tag">第 ${q+1} / ${quiz.length} 题</span><h2 style="margin:15px 0 23px">${quiz[q][0]}</h2><div class="vstack">${quiz[q].slice(1).map((o,i)=>`<button class="option ${answers[q]===i?'picked':''}" aria-pressed="${answers[q]===i}" data-go="opt${i}"><span class="num">${'ABC'[i]}</span>${o}</button>`).join('')}</div><div class="row space">${q?btn('上一题','before','plain'):'<small>百分制 · 等权计分</small>'}<button class="btn" data-go="after" ${answers[q]===undefined?'disabled':''}>${q===quiz.length-1?'提交答卷':'下一题'} ${ic('arrow')}</button></div></section>`
