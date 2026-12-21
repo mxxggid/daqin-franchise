@@ -37,7 +37,7 @@ const ic=n=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none"
 const btn=(text,go,c='btn',i='')=>`<button type="button" class="${c}" data-go="${go}">${text}${i?ic(i):''}</button>`
 let timer;
 function toast(msg){$('#toast').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
-const fields=[['name','姓名','示例申请人'],['phone','联系电话','13800000000'],['age','年龄段',['18–25 岁','26–35 岁','36–45 岁','46 岁及以上']],['city','常住城市','西安'],['target','意向开店区域','西安雁塔'],['budget','投资预算',['20 万元以下','20–30 万元','30–50 万元','50 万元以上']],['store','店铺情况',['尚未选址','正在选址','已有意向铺面','已有店铺']],['plan','预计开店时间',['3 个月内','3–6 个月','半年以后','暂未确定']],['experience','经营经验',['暂无经验','有水果零售经验','有其他零售经验','其他行业经验']],['training','能否安排 21 天培训',['可以安排','需要协调时间','目前无法安排']]]
+const fields=[['name','姓名','示例申请人'],['phone','联系电话','13800000000'],['age','年龄段',['18–25 岁','26–35 岁','36–45 岁','46 岁及以上']],['city','常住城市','西安'],['target','意向开店区域','西安雁塔'],['budget','投资预算',['20 万元以下','20–30 万元','30–50 万元','50 万元以上']],['store','店铺情况',['尚未选址','已有意向铺面','已有店铺']],['plan','预计开店时间',['3 个月内','3–6 个月','半年以后','暂未确定']],['experience','经营经验',['无水果零售经验','有水果零售经验','无其他行业经营经验','有其他行业经营经验']],['operation','经营模式',['加盟商自己经营','加盟商雇店长经营','加盟商和店长共同经营','加盟商和合伙人共同经营']],['investment','投资方式',['合伙投资','独立投资']],['training','能否安排 21 天培训',['可以安排','需要协调时间','目前无法安排']]]
 
 const states=['待审核','待联系','已邀约','暂缓跟进']
 const initial=()=>({read:[],review:[],history:[],passed:false,submitted:null})
@@ -62,7 +62,7 @@ function manager(){
  <div class="flex space" style="flex-wrap:wrap;margin:0 0 20px"><a class="btn" href="/admin/editor">课件管理</a><a class="btn soft" href="/admin/editor#quiz">试题审核</a><a class="btn soft" href="/admin/editor#settings">首页与规则</a></div>${panel()}${originals()}${!r?`<div class="empty panel">${ic('bell')}<h2>${picked?"没有找到这条申请":"等待第一份申请"}</h2><p>${picked?'<a href="/admin/">返回全部申请</a>':"完成学习、测评并提交后，这里将显示申请资料。"}</p></div>`:`
  <div class="grid"><div class="list">${rows.map(x=>`<button class="item ${x.id===r.id?'picked':''}" data-go="pick${x.id}"><span class="row"><strong>${esc(x.name)}</strong><span class="tag ${x.status===states[0]?'warm':''}">${x.status}</span></span>${esc(x.target)} · ${latest(x).score} 分<br><small>${new Date(x.created).toLocaleString('zh-CN',{hour12:false})}</small></button>`).join('')}</div>
  <div class="panel" id="detail"><div class="message"><b>${ic('bell')} 企业微信通知 · ${esc(r.delivery)}</b>\n${esc(summary(r))}<br><a href="/admin/?id=${esc(r.id)}">查看申请详情 →</a></div>
- <div class="grid data">${fields.map(([k,n])=>`<div><small>${n}</small><b>${esc(r[k])}</b></div>`).join('')}</div>
+ <div class="grid data">${fields.map(([k,n])=>`<div><small>${n}</small><b>${esc(r[k]||'未填写')}</b></div>`).join('')}</div>
  <h3 class="space">测评记录</h3>${r.history.map((h,i)=>`<div class="hist">第 ${i+1} 次　<b>${h.score} 分</b>　<small>${h.wrong.length?'需关注：'+esc((h.titles||h.wrong.map(v=>lessons[v][0])).join('、')):'全部正确'}</small></div>`).join('')}
  <form id="decision" class="space"><div class="row"><h3>人工审核</h3><label>跟进状态 <select name="status" style="width:auto">${states.map(v=>`<option ${v===r.status?'selected':''}>${v}</option>`).join('')}</select></label></div>
  <textarea name="note" maxlength="400" placeholder="填写跟进备注（选填）" rows="3">${esc(r.note)}</textarea><div class="row space"><small>仅保存记录，不会联系申请人</small><button class="btn" type="submit">保存审核</button></div></form></div></div>`}</section>`
