@@ -49,7 +49,7 @@ function render(){
  <div class="tabbar">${[['docs','课件管理 · '+m.docs.length],['quiz','试题审核 · '+m.questions.length],['settings','首页与规则']].map(([a,t])=>B(t,'tab:'+a,a===tab?'on':'')).join('')}</div>
  ${tab==='docs'?docs():tab==='quiz'?questions():settings()}</div>`
 }
-function settings(){return `<article><h3>加盟端首页</h3>${field('主标题','title',0,40)}${field('介绍文字','intro',2,160)}${field('参考时长','time',0,30)}<label>及格分（1–100）<input type="number" min="1" max="100" data-field="pass" value="${m.pass}"></label><p class="space">所有试题均为单选，按答对题数占比换算成百分制，分数向下取整。发布后，未提交申请的用户需按新版重新学习。已提交的申请和历史成绩会保留。</p></article>`}
+function settings(){return `<article><h3>加盟端首页</h3>${field('主标题','title',0,40)}${field('介绍文字','intro',2,160)}${field('参考时长','time',0,30)}<p class="space">在试题审核中设置每卷题数和必选题。满分 100 分，交卷后均可申请。</p></article>`}
 function docs(){
  const x=m.docs[d],p='docs.'+d
  return `<div class="editgrid"><aside>${m.docs.map((v,i)=>B('0'.concat(i+1).slice(-2)+'　'+esc(v.title||'未命名课件')+'<br><small>'+v.items.length+' 个小节</small>','open:'+i,d===i?'on':'')).join('')}${B('＋ 新增课件','adddoc','btn soft')}</aside><div>
@@ -63,12 +63,23 @@ function docs(){
  ${l.ref?`<div class="tools"><small>附原始资料第 ${l.ref} 页的预览或摘录</small>${B('取消引用','unref:'+i,'plain')}</div>`:''}<small>关联 ${m.questions.filter(q=>q.link===l.id).length} 道试题</small></article>`}).join('')}
  ${B('＋ 新增小节','additem','btn soft')}`:'<p>请添加第一份课件。</p>'}</div></div>`
 }
+let group=-1
+const belongs=(q,i)=>m.docs[i]?.items.some(l=>l.id===q.link)
+function quota(){
+ const n=m.questions.filter(q=>q.required).length
+ return '必选 '+n+' 道 · '+(m.paperSize<n?'必选题超过每卷题数':m.paperSize>m.questions.length?'题库数量不足':'随机补足 '+(m.paperSize-n)+' 道')
+}
 function questions(){
+ if(!m.docs[group])group=-1
  const choices=items()
- return `<div class="tools"><div><h3>单选题 · 已审核 ${m.questions.filter(q=>q.approved).length} / ${m.questions.length}</h3><p class="tiny">满分 100 分，所有题目等权，按答对比例向下取整。${m.questions.length&&m.pass>0&&m.pass<=100?'及格 '+m.pass+' 分，至少答对 '+Math.ceil(m.questions.length*m.pass/100)+' 题。':''}</p><p class="tiny">绿色为正确答案。修改题目或关联小节后需重新审核。</p></div>${B('＋ 新增试题','addq','btn')}</div>
+ return `<article style="background:#f0f7f1"><div class="tools"><div><h3>组卷规则 · 共 ${m.questions.length} 题</h3><p id="quota">${quota()}</p></div><label style="margin:0">每卷题数<input data-field="paperSize" type="number" min="1" max="100" step="1" value="${m.paperSize??m.questions.length}" style="max-width:110px;margin-left:10px"></label></div>
+ <p class="tiny">每卷包含全部必选题，剩余题目从各章合并的题库中随机抽取，不重复。满分 100 分，按正确率向下取整，交卷即可申请。</p></article>
+ <div class="group space">${B('全部 · '+m.questions.length,'group:-1',group===-1?'btn':'mini')}${m.docs.map((d,i)=>B(esc(d.title)+' · '+m.questions.filter(q=>belongs(q,i)).length,'group:'+i,group===i?'btn':'mini')).join('')}</div>
+ <div class="tools space"><div><h3>单选题 · 已审核 ${m.questions.filter(q=>q.approved).length} / ${m.questions.length}</h3><p class="tiny">按关联小节归入章节。修改题目或关联小节后需重新审核。</p></div>${B('＋ 新增试题','addq','btn')}</div>
  ${m.questions.map((q,i)=>{
+ if(group>=0&&!belongs(q,group)&&editing!==i)return ''
  const p='questions.'+i,l=choices.find(x=>x.id===q.link)
- return `<article id="q${i}"><div class="review"><div class="num">${i+1}</div><div class="grow"><div class="tools"><span class="tag ${q.approved?'':'warm'}">${q.approved?'已审核':'待审核'}</span><small class="${l?'':'flag'}">${esc(l?.name||'待关联复习小节')}</small></div>
+ return `<article id="q${i}"><div class="review"><div class="num">${i+1}</div><div class="grow"><div class="tools"><span class="tag ${q.approved?'':'warm'}">${q.approved?'已审核':'待审核'}</span>${B(q.required?"✓ 必选题":"设为必选","required:"+i,q.required?"btn soft":"mini")}<small class="${l?'':'flag'}">${esc(l?.name||'待关联复习小节')}</small></div>
  ${editing===i?`${field('题干',p+'.text',2,300)}<p class="space">点选正确答案</p>${q.opts.map((o,j)=>`<label class="opt"><input class="answer" type="radio" name="answer" data-field="${p}.answer" value="${j}" ${j===q.answer?'checked':''}>${'ABC'[j]}<input maxlength="200" data-field="${p}.opts.${j}" value="${esc(o)}"></label>`).join('')}
  <label>答错后复习<select data-field="${p}.link"><option value="">请选择小节</option>${choices.map(v=>`<option value="${v.id}" ${v.id===q.link?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>`:`
  <h3 style="margin:10px 0">${esc(q.text||'未命名试题')}</h3><div class="choices">${q.opts.map((o,j)=>`<span class="${q.answer===j?'right':''}">${'ABC'[j]}. ${esc(o)} ${q.answer===j?'✓':''}</span>`).join('')}</div>`}
@@ -90,6 +101,7 @@ document.addEventListener('input',e=>{
 
  const o=keys.length?val(keys.join('.')):m
  o[last]=t.type==='radio'||t.type==='number'?Number(t.value):t.type==='checkbox'?t.checked:t.value
+ if(p==='paperSize')$('#quota').textContent=quota()
  if(keys[0]==='questions'){m.questions[keys[1]].approved=false;if(t.tagName==='SELECT'||t.type==='radio')render();else{const tag=t.closest('article').querySelector('.tag');tag.textContent='待审核';tag.classList.add('warm');const button=t.closest('article').querySelector('[data-a^=approve]');button.textContent='审核通过'}}
  if(keys[2]==='items')invalidate([o.id]);if(p==='docs.'+d+'.title')$('aside .on').textContent=o.title||'未命名课件'
  touch()
@@ -120,7 +132,9 @@ document.addEventListener('click',e=>{
  if(op==='additem')focus='s'+(x.items.push(section())-1)
  if(op==='remove'){if(!confirm('移除附件并取消旧原页引用？'))return;detach(x)}
  if(op==='unref'){x.items[j].ref=null;invalidate([x.items[j].id])}
- if(op==='addq'){editing=m.questions.push({id:id(),text:'',opts:['','',''],answer:0,link:'',approved:false})-1;focus='q'+editing}
+ if(op==='group'){group=j;editing=-1;mutate=false}
+ if(op==='required'){m.questions[j].required=!m.questions[j].required}
+ if(op==='addq'){editing=m.questions.push({id:id(),text:'',opts:['','',''],answer:0,link:m.docs[group]?.items[0]?.id||'',approved:false,required:false})-1;focus='q'+editing}
  if(op==='edit'){editing=editing===j?-1:j;mutate=false;focus='q'+j}
  if(op==='approve'){const q=m.questions[j];if(!q.approved&&(!q.text.trim()||q.opts.some(o=>!o.trim())||new Set(q.opts.map(v=>v.trim())).size!==3||!items().some(v=>v.id===q.link)))throw Error('请补全题目、不同的选项和复习小节');q.approved=!q.approved;editing=-1}
  if(['up','down','del'].includes(op)){

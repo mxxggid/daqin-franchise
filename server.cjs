@@ -1,6 +1,7 @@
 'use strict'
 const http=require('node:http'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path')
 const {DatabaseSync}=require('node:sqlite')
+const {draw,paper}=require('./paper.cjs')
 const {initial,change,decide,fields}=require('./flow.cjs')
 const {config,deliver,problem,pin}=require('./wecom.cjs')
 const Bot=require('./bot.cjs')
@@ -89,11 +90,17 @@ function allData(previous){
 function transaction(id,type,p,test=false){
  const s=JSON.parse(db.prepare('SELECT val FROM sessions WHERE id=?').get(id)?.val||'null')||initial()
  const m=course.current()
- if(!s.submitted&&(s.version||1)!==m.version)Object.assign(s,initial())
+ if(!s.submitted&&(s.version||1)!==m.version){Object.assign(s,initial());delete s.paper}
+ if(s.history.length){s.passed=true;s.review=[]}
+ if(!s.paper||s.version!==m.version){
+  s.paper=draw(m)
+  s.version=m.version
+  if(type==='state')db.prepare('INSERT OR REPLACE INTO sessions VALUES (?,?)').run(id,JSON.stringify(s))
+ }
  s.version=m.version
  if(type==='state')return s
  check(['read','grade','submit'].includes(type),'操作无效')
- if(type==='grade')check(s.history.length<100,'测评次数过多，请重新开始')
+ if(type==='grade')check(!s.history.length,'已交卷，请刷新页面查看成绩')
  const dest=enabled?channel:null
  let notify
  db.exec('BEGIN IMMEDIATE')
@@ -103,7 +110,7 @@ function transaction(id,type,p,test=false){
    else if(dest){r.delivery='待发送';r.job={tag:dest.tag,next:Date.now(),count:0};notify=r.id}
    else r.delivery='未启用'
    db.prepare('INSERT INTO leads VALUES(?,?)').run(r.id,JSON.stringify(r))
-  },test||!!dest,m)
+  },test||!!dest,{...m,questions:paper(m,s)})
   db.prepare('INSERT OR REPLACE INTO sessions VALUES (?,?)').run(id,JSON.stringify(s))
   db.exec('COMMIT')
  }catch(e){db.exec('ROLLBACK');if(/^[一-龥]/.test(e.message))problem(e.message);throw e}
@@ -136,8 +143,8 @@ async function pushTest(p,bound){
  const id=hex(32),code=pin()
  const data=Object.fromEntries(fields.map(([key,n,x])=>[key,Array.isArray(x)?x[1]:x]))
  data.consent=true;data.name='企微联调样例'
- const testCourse=course.current(),answers=testCourse.questions.map(q=>q.answer)
- if(answers.length===10&&testCourse.pass<=90)answers[9]=(answers[9]+1)%3
+ const testCourse=course.current(),answers=paper(testCourse,transaction(id,'state',null,true)).map(q=>q.answer)
+ if(answers.length===10)answers[9]=(answers[9]+1)%3
  for(let i=0;i<testCourse.docs.flatMap(d=>d.items).length;i++)transaction(id,'read',i,true)
  transaction(id,'grade',answers,true)
  const s=transaction(id,'submit',data,true)
@@ -301,8 +308,9 @@ const server=http.createServer(async(req,res)=>{
    const m=course.current()
    if(!(p.type==='state')&&p.version!==m.version)return send(409,{error:'课程已更新，请刷新页面重新学习'})
    const s=transaction(k,p.type,p.p)
-   const content=(p.type==='state')?{version:m.version,title:m.title,intro:m.intro,time:m.time,pass:m.pass,docs:m.docs.map(d=>({title:d.title,caption:d.caption,items:d.items.map(({title,heading,body,tip,ref,id})=>({id,title,heading,body,tip,ref})),file:d.share?d.file:''})),questions:m.questions.map(q=>[q.text,...q.opts])}:undefined
-   return send(200,{s,phone:v.phone,live:enabled,content})
+   const content=(p.type==='state')?{version:m.version,title:m.title,intro:m.intro,time:m.time,docs:m.docs.map(d=>({title:d.title,caption:d.caption,items:d.items.map(({title,heading,body,tip,ref,id})=>({id,title,heading,body,tip,ref})),file:d.share?d.file:''})),questions:paper(m,s).map(q=>[q.text,...q.opts])}:undefined
+   const {paper:privateIds,...progress}=s
+   return send(200,{s:progress,phone:v.phone,live:enabled,content})
   }
   if(route==='/admin/login')return send(200,login(req,res,p))
   if(route.startsWith('/admin/')){

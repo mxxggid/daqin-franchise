@@ -25,7 +25,9 @@ module.exports=function(db){
    check(!publish||!required||v.trim(),'请填写'+field)
   }
   str(m.title,40,'首页标题');str(m.intro,160,'首页介绍');str(m.time,30,'学习时长',false)
-  check(Number.isInteger(m.pass)&&m.pass>0&&m.pass<=100,'及格分需为 1 至 100 的整数')
+  if(m.paperSize===undefined)m.paperSize=m.questions.length
+  delete m.pass
+  check(Number.isInteger(m.paperSize)&&m.paperSize>=1&&m.paperSize<=100,'每卷题数须为 1 至 100 的整数')
   check(Array.isArray(m.docs)&&m.docs.length<=50&&(!publish||m.docs.length),'请保留 1 至 50 份课件')
   for(const [di,d] of m.docs.entries()){
    id(d.id);str(d.title,40,'课件标题');str(d.caption,80,'课件简介',false)
@@ -40,12 +42,18 @@ module.exports=function(db){
   }
   check(Array.isArray(m.questions)&&m.questions.length<=100&&(!publish||m.questions.length),'请保留 1 至 100 道试题')
   for(const [i,q] of m.questions.entries()){
+   check(q.required===undefined||typeof q.required==='boolean','必选题标记无效')
    id(q.id);str(q.text,300,'第 '+(i+1)+' 题题干')
    check(Array.isArray(q.opts)&&q.opts.length===3&&[0,1,2].includes(q.answer),'请设置正确答案')
    q.opts.forEach(v=>str(v,200,'第 '+(i+1)+' 题选项'))
    check(!publish||new Set(q.opts.map(x=>x.trim())).size===3,'第 '+(i+1)+' 题存在相同选项')
    check(!publish||lessons.has(q.link),'第 '+(i+1)+' 题需要重新关联复习小节')
    check(typeof q.approved==='boolean'&&(!publish||q.approved),'请先审核第 '+(i+1)+' 题')
+  }
+  if(publish){
+   check(m.paperSize<=m.questions.length,'每卷题数超过题库总数，请调整每卷题数')
+   check(m.questions.filter(q=>q.required).length<=m.paperSize,'必选题数量超过每卷题数，请先调整')
+   check(new Set(m.questions.map(q=>q.text.trim())).size===m.questions.length,'题库中有重复题干，请检查')
   }
  }
  function edit(p){

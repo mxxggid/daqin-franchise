@@ -3,7 +3,7 @@ const bounds=[0,3,7,10]
 const captions=['申请、面谈与培训','开店预算与月费','选址、审核与开业']
 const sources=[2,2,2,3,3,3,3,5,9,10]
 const lessons=[
- ['申请与初次面谈','提交申请后，还要面谈','大秦果果是水果零售品牌。了解项目后，先填写加盟申请表。招商经理根据资料决定是否邀约。第一次面谈时，双方了解项目、参观考察并评估加盟资质。','线上测评通过后可以提交申请。能否取得加盟资格，还要经过后续面谈。'],
+ ['申请与初次面谈','提交申请后，还要面谈','大秦果果是水果零售品牌。了解项目后，先填写加盟申请表。招商经理根据资料决定是否邀约。第一次面谈时，双方了解项目、参观考察并评估加盟资质。','完成线上测评后可以提交申请。能否取得加盟资格，还要经过后续面谈。'],
  ['门店体验','先到门店体验一周','按照加盟流程，双方在第一次面谈后签订意向协议，申请人缴纳意向金，公司安排一周的门店体验。之后，双方再通过第二次面谈深入沟通，确认加盟资格。','意向协议与正式加盟合同是两个不同的环节。这里的线上申请不收取费用。'],
  ['加盟商培训','谁要参加 21 天培训？','二面通过后，加盟商和门店实际管理人员都要参加公司为期 21 天的理论与实战培训。考核通过后，公司颁发结业证书。','如果计划聘请店长负责日常经营，请提前和店长一起预留培训时间。'],
  ['加盟费与保证金','加盟费和保证金分别计算','费用表列出一次性加盟费 3.98 万元，另收保证金 1 万元。合同终止且无违约时，公司无息退还保证金。','两笔费用合计 4.98 万元。开店还需要准备设备、装修、首批铺货和物料费用。'],
@@ -15,7 +15,7 @@ const lessons=[
  ['新店员工培训','员工要参加 7 天培训','新店员工到指定培训门店参加 7 天培训，其中理论学习半天，实际操作 6 天半。培训通过后，门店才可以开业。','请区分两项安排：加盟商和门店实际管理人员参加 21 天培训，新店员工参加 7 天培训。']
 ]
 const quiz=[
- ['通过线上测评并提交申请后，接下来怎样评估加盟资质？','直接取得加盟授权','由招商经理审核并决定是否邀约面谈','直接签订正式加盟合同'],
+ ['完成线上测评并提交申请后，接下来怎样评估加盟资质？','直接取得加盟授权','由招商经理审核并决定是否邀约面谈','直接签订正式加盟合同'],
  ['签订意向协议并缴纳意向金后，门店体验安排多久？','一周','一个月','两天'],
  ['二面通过后，谁需要参加公司的 21 天培训？','仅门店实际管理人员','仅加盟商本人','加盟商和门店实际管理人员'],
  ['费用表中的一次性加盟费与保证金分别是多少？','加盟费 1 万元，保证金 3.98 万元','加盟费 3.98 万元，保证金 1 万元','加盟费 4.98 万元，另收保证金 1 万元'],
@@ -28,7 +28,7 @@ const quiz=[
 ]
 const fields=[['name','姓名','示例申请人'],['phone','联系电话','13800000000'],['age','年龄段',['18–25 岁','26–35 岁','36–45 岁','46 岁及以上']],['city','常住城市','西安'],['target','意向开店区域','西安雁塔'],['budget','投资预算',['20 万元以下','20–30 万元','30–50 万元','50 万元以上']],['store','店铺情况',['尚未选址','已有意向铺面','已有店铺']],['plan','预计开店时间',['3 个月内','3–6 个月','半年以后','暂未确定']],['experience','经营经验',['无水果零售经验','有水果零售经验','无其他行业经营经验','有其他行业经营经验']],['operation','经营模式',['加盟商自己经营','加盟商雇店长经营','加盟商和店长共同经营','加盟商和合伙人共同经营']],['investment','投资方式',['合伙投资','独立投资']],['training','能否安排 21 天培训',['可以安排','需要协调时间','目前无法安排']]]
 
-const seed={title:'加盟学习中心',intro:'了解加盟条件与开店预算，通过测评后即可申请。',time:'约 6 分钟',pass:80,
+const seed={title:'加盟学习中心',intro:'了解加盟条件与开店预算，完成测评后即可申请。',time:'约 6 分钟',paperSize:10,
  docs:docs.map((title,d)=>({id:'d'+d,title,caption:captions[d],file:String(d),share:false,items:lessons.slice(bounds[d],bounds[d+1]).map(([title,heading,body,tip],i)=>({id:'s'+(i+bounds[d]),title,heading,body,tip,ref:sources[i+bounds[d]]}))})),
  questions:quiz.map(([text,...opts],i)=>({id:'q'+i,text,opts,answer:[1,0,2,1,0,2,1,0,2,1][i],approved:false,link:'s'+i}))}
 const states=['待审核','待联系','已邀约','暂缓跟进']
@@ -56,11 +56,11 @@ function change(s,type,p,record,live=false,m=seed){
   check(Array.isArray(p)&&p.length===quiz.length&&[...p].every(x=>[0,1,2].includes(x)),'请先完成全部题目')
   const wrong=quiz.map((_,i)=>i).filter(i=>p[i]!==quiz[i].answer)
   const score=Math.floor((quiz.length-wrong.length)*100/quiz.length)
-  const titles=wrong.map(i=>lessons.find(l=>l.id===quiz[i].link).title);s.history.push({wrong,titles,score,at:Date.now()})
-  s.passed=score>=m.pass
-  s.review=s.passed?[]:[...new Set(wrong.map(i=>lessons.findIndex(l=>l.id===quiz[i].link)))]
+  const titles=wrong.map(i=>lessons.find(l=>l.id===quiz[i].link).title);s.history.push({wrong,titles,score,total:quiz.length,at:Date.now()})
+  s.passed=true
+  s.review=[]
  }else if(type==='submit'){
-  check(s.passed&&p.consent===true,'请通过测评并确认申请信息授权')
+  check(s.passed&&p.consent===true,'请完成测评并确认申请信息授权')
   if(s.submitted)return
   const data={}
   for(const [key,title,opt] of fields){
