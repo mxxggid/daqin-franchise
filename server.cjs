@@ -100,7 +100,7 @@ function transaction(id,type,p,test=false){
  s.version=m.version
  if(type==='state')return s
  check(['read','grade','submit'].includes(type),'操作无效')
- if(type==='grade')check(!s.history.length,'已交卷，请刷新页面查看成绩')
+ if(type==='grade')check(!s.history.length,'已交卷，请刷新页面继续申请')
  const dest=enabled?channel:null
  let notify
  db.exec('BEGIN IMMEDIATE')
@@ -309,7 +309,7 @@ const server=http.createServer(async(req,res)=>{
    if(!(p.type==='state')&&p.version!==m.version)return send(409,{error:'课程已更新，请刷新页面重新学习'})
    const s=transaction(k,p.type,p.p)
    const content=(p.type==='state')?{version:m.version,title:m.title,intro:m.intro,time:m.time,docs:m.docs.map(d=>({title:d.title,caption:d.caption,items:d.items.map(({title,heading,body,tip,ref,id})=>({id,title,heading,body,tip,ref})),file:d.share?d.file:''})),questions:paper(m,s).map(q=>[q.text,...q.opts])}:undefined
-   const {paper:privateIds,...progress}=s
+   const progress={read:s.read,completed:s.history.length>0,submitted:s.submitted}
    return send(200,{s:progress,phone:v.phone,live:enabled,content})
   }
   if(route==='/admin/login')return send(200,login(req,res,p))
